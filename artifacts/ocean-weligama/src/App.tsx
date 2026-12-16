@@ -54,6 +54,7 @@ import { LanguageProvider } from "@/components/LanguageContext";
 import { OfferAdPopup } from "@/components/OfferAdPopup";
 import { CookieConsentPopup } from "@/components/CookieConsentPopup";
 import { WhatsAppWidget } from "@/components/WhatsAppWidget";
+import { DecemberSnowfall } from "@/components/DecemberSnowfall";
 import { initVideoIdlePreload } from "@/lib/videoCache";
 
 function App() {
@@ -77,6 +78,7 @@ function App() {
           <div className="min-h-screen flex flex-col">
           {!isAdminPage && (
             <>
+              <DecemberSnowfall />
               <Navbar />
               <OfferAdPopup />
               <CookieConsentPopup />
