@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Tag, Clock, ArrowRight, ShieldCheck, CheckCircle2, Crown, Waves } from "lucide-react";
 import { customFetch } from "@workspace/api-client-react";
+import { openBookingTab } from "@/lib/openBookingTab";
 
 type OfferAd = {
   id: string;
@@ -203,8 +204,10 @@ export function OfferAdPopup() {
   const handleClaim = useCallback(() => {
     handleClose();
     if (activeAd) {
-      sessionStorage.setItem("claimedOffer", JSON.stringify(activeAd));
-      window.location.href = "/book?new=1";
+      const payload = JSON.stringify(activeAd);
+      sessionStorage.setItem("claimedOffer", payload);
+      localStorage.setItem("claimedOffer", payload);
+      openBookingTab("/book?new=1");
     }
   }, [handleClose, activeAd]);
 

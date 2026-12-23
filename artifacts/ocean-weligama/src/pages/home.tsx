@@ -16,6 +16,7 @@ import { SEO, StructuredData } from "@/seo";
 import { cleanExcerpt } from "@/components/StoryContentRenderer";
 import { normalizeAssetUrl } from "@/lib/assetUrl";
 import { OptimizedHeroVideo } from "@/components/OptimizedHeroVideo";
+import { handleBookingLinkClick } from "@/lib/openBookingTab";
 
 const ROOM_CATEGORIES = [
   { value: "", label: "All Spaces" },
@@ -1220,7 +1221,12 @@ export default function Home() {
             whileInView="visible"
             viewport={{ once: false, amount: 0.2 }}
           >
-            <Link href="/book?new=1">
+            <a
+              href="/book?new=1"
+              target="_blank"
+              rel="opener"
+              onClick={(e) => handleBookingLinkClick(e, "/book?new=1")}
+            >
               <button 
                 type="button"
                 className="animated-availability-btn px-8 h-14 sm:px-12 sm:h-18 md:px-14 md:h-20"
@@ -1231,7 +1237,7 @@ export default function Home() {
                 </span>
                 <span className="btn-circle" />
               </button>
-            </Link>
+            </a>
           </motion.div>
         </div>
 

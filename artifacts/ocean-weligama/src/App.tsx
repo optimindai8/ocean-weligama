@@ -60,6 +60,7 @@ import { initVideoIdlePreload } from "@/lib/videoCache";
 function App() {
   const [location] = useLocation();
   const isAdminPage = location.startsWith("/ow-admin");
+  const isBookingPage = location === "/book";
 
   // Instant scroll to top on every route change to prevent janky layout shifts
   useEffect(() => {
@@ -79,10 +80,10 @@ function App() {
           {!isAdminPage && (
             <>
               <DecemberSnowfall />
-              <Navbar />
-              <OfferAdPopup />
+              {!isBookingPage && <Navbar />}
+              {!isBookingPage && <OfferAdPopup />}
               <CookieConsentPopup />
-              <WhatsAppWidget />
+              {!isBookingPage && <WhatsAppWidget />}
             </>
           )}
           <div className="flex-1">

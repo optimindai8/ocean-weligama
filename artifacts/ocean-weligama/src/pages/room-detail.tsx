@@ -13,6 +13,7 @@ import {
 import { useLanguage } from "@/components/LanguageContext";
 import { SEO } from "@/seo/SEO";
 import { StructuredData } from "@/seo/StructuredData";
+import { handleBookingLinkClick } from "@/lib/openBookingTab";
 
 const fallbackRoomImages = [
   "/images/Comfortable_Basic_Private.jpeg",
@@ -1026,23 +1027,30 @@ export default function RoomDetailPage() {
 
                     {/* Primary CTA Button: Reserve This Sanctuary - Comes Down to Up */}
                     <motion.div variants={priceButtonUpVariants} className="w-full">
-                      <Link href={`/book?room=${room.id}`} className="block w-full">
-                        <Button
-                          onClick={() => {
+                      <a
+                        href={`/book?room=${room.id}`}
+                        target="_blank"
+                        rel="opener"
+                        onClick={(e) =>
+                          handleBookingLinkClick(e, `/book?room=${room.id}`, () => {
                             localStorage.setItem('booking_roomIds', JSON.stringify([room.id]));
                             localStorage.setItem('booking_stepId', JSON.stringify("dates"));
                             localStorage.removeItem('booking_matrixPrice');
                             localStorage.removeItem('booking_serviceIds');
                             localStorage.removeItem('booking_serviceQuantities');
                             localStorage.removeItem('booking_highlightCustom');
-                          }}
+                          })
+                        }
+                        className="block w-full"
+                      >
+                        <Button
                           className="w-full h-14 rounded-full bg-[#FBBF24] hover:bg-[#f59e0b] text-[#061d2d] font-bold text-base shadow-[0_8px_25px_rgba(251,191,36,0.35)] hover:shadow-[0_12px_32px_rgba(251,191,36,0.45)] hover:-translate-y-0.5 active:scale-98 transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer"
                           data-testid="button-book-room"
                         >
                           <Calendar className="w-5 h-5 text-[#061d2d]" />
                           <span>Reserve This Sanctuary</span>
                         </Button>
-                      </Link>
+                      </a>
                     </motion.div>
 
                     {/* Secondary Inquire Button - Comes Down to Up */}
@@ -1156,9 +1164,12 @@ export default function RoomDetailPage() {
             <span className="text-xs text-slate-500 font-semibold">/night</span>
           </div>
         </div>
-        <Link href={`/book?room=${room.id}`} className="block">
-          <Button
-            onClick={() => {
+        <a
+          href={`/book?room=${room.id}`}
+          target="_blank"
+          rel="opener"
+          onClick={(e) =>
+            handleBookingLinkClick(e, `/book?room=${room.id}`, () => {
               localStorage.setItem('booking_roomIds', JSON.stringify([room.id]));
               localStorage.setItem('booking_stepId', JSON.stringify("dates"));
               // Clear any stale package/matrix selections
@@ -1166,14 +1177,18 @@ export default function RoomDetailPage() {
               localStorage.removeItem('booking_serviceIds');
               localStorage.removeItem('booking_serviceQuantities');
               localStorage.removeItem('booking_highlightCustom');
-            }}
+            })
+          }
+          className="block"
+        >
+          <Button
             className="bg-[#FBBF24] hover:bg-[#f59e0b] text-[#061d2d] rounded-full px-5 h-11 font-bold text-sm shadow-[0_4px_16px_rgba(251,191,36,0.35)] active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
             data-testid="button-book-room-mobile"
           >
             <Calendar className="w-4 h-4 text-[#061d2d]" />
             <span>Book Now</span>
           </Button>
-        </Link>
+        </a>
       </div>
 
       <Footer />

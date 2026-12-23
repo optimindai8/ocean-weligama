@@ -6,6 +6,7 @@ import { TransparentLogo } from "./transparent-logo";
 import { LanguageSelector } from "./LanguageSelector";
 import { Menu, X } from "lucide-react";
 import { prefetchVideo } from "@/lib/videoCache";
+import { handleBookingLinkClick } from "@/lib/openBookingTab";
 import "./magic-book-btn.css";
 
 const ROUTE_VIDEOS: Record<string, string> = {
@@ -122,11 +123,16 @@ export function Navbar() {
             <div className="hidden md:block">
               <LanguageSelector />
             </div>
-            <Link href="/book?new=1">
+            <a
+              href="/book?new=1"
+              target="_blank"
+              rel="opener"
+              onClick={(e) => handleBookingLinkClick(e, "/book?new=1")}
+            >
               <button className="book-btn">
                 Book Now
               </button>
-            </Link>
+            </a>
 
             {/* Mobile Hamburg Trigger */}
             <button 

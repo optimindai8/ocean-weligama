@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { TransparentLogo } from "@/components/transparent-logo";
 import { OptimizedHeroVideo } from "@/components/OptimizedHeroVideo";
+import { handleBookingLinkClick } from "@/lib/openBookingTab";
 import { 
   MapPin, 
   Heart, 
@@ -894,12 +895,17 @@ export default function AboutPage() {
                   transition={{ duration: 0.75, delay: 0.82, ease: [0.16, 1, 0.3, 1] }}
                   style={{ willChange: "transform, opacity" }}
                 >
-                  <Link href="/book?new=1">
+                  <a
+                    href="/book?new=1"
+                    target="_blank"
+                    rel="opener"
+                    onClick={(e) => handleBookingLinkClick(e, "/book?new=1")}
+                  >
                     <button className="btn-plan-stay cursor-pointer">
                       <span>{storyCtaText}</span>
                       <ArrowRight className="w-4 h-4 btn-plan-stay-icon" />
                     </button>
-                  </Link>
+                  </a>
                 </motion.div>
 
                 <motion.div
@@ -2667,7 +2673,17 @@ export default function AboutPage() {
                 style={{ willChange: "transform, opacity" }}
                 className="relative inline-block"
               >
-                <Link href={invCtaLink} className="inline-block">
+                <a
+                  href={invCtaLink}
+                  target={invCtaLink.startsWith("/book") ? "_blank" : undefined}
+                  rel={invCtaLink.startsWith("/book") ? "opener" : undefined}
+                  onClick={
+                    invCtaLink.startsWith("/book")
+                      ? (e) => handleBookingLinkClick(e, invCtaLink)
+                      : undefined
+                  }
+                  className="inline-block"
+                >
                   <button type="button" className="animated-cta-button">
                     <svg viewBox="0 0 24 24" className="arr-2" xmlns="http://www.w3.org/2000/svg">
                       <path
@@ -2682,7 +2698,7 @@ export default function AboutPage() {
                       />
                     </svg>
                   </button>
-                </Link>
+                </a>
               </motion.div>
 
               {/* Psychological Reassurance Strip below Button */}

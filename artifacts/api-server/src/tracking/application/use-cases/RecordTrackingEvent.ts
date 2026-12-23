@@ -60,16 +60,22 @@ export class RecordTrackingEvent {
     if (
       normalizedPath.startsWith('/ow-admin') ||
       normalizedPath.startsWith('/admin') ||
-      normalizedPath.includes('/admin/')
+      normalizedPath.includes('/admin/') ||
+      normalizedPath.startsWith('/manage')
     ) {
       return { recorded: true };
     }
 
     // Time always comes from the server, never from the browser, so it cannot be faked.
-    const now = clock.now();
+    // Give session_leave a tiny +50ms offset so it deterministically orders after a
+    // simultaneous engagement beacon fired on tab hide / pagehide / admin navigation.
+    const rawNow = clock.now();
+    const now = command.name === 'session_leave' ? new Date(rawNow.getTime() + 50) : rawNow;
 
     // High-accuracy deduplication: Prevent accidental double/triple logging on a single user action
-    if (command.type === 'custom' && command.name) {
+    // (never deduplicate internal presence markers session_leave / session_ping)
+    const isPresenceEvent = command.name === 'session_leave' || command.name === 'session_ping';
+    if (command.type === 'custom' && command.name && !isPresenceEvent) {
       const dedupKey = `${command.visitorId}:${command.name}:${normalizedPath}`;
       const last = this.recentCustomEvents.get(dedupKey) || 0;
       if (now.getTime() - last < 3000) {

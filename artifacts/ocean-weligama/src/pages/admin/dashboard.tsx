@@ -166,7 +166,6 @@ export default function AdminDashboard() {
   const now = new Date();
   const [plotView, setPlotView] = useState<"daily" | "monthly" | "yearly" | "all">("daily");
   const [revenuePlotView, setRevenuePlotView] = useState<"daily" | "monthly" | "yearly" | "all">("daily");
-  const [revenueCurrency, setRevenueCurrency] = useState<"LKR" | "EUR">("LKR");
   const [selectedYear, setSelectedYear] = useState<number>(now.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number>(now.getMonth() + 1);
 
@@ -253,28 +252,19 @@ export default function AdminDashboard() {
     return null;
   };
 
-  const formatRevenue = (eurAmount: number | string, currency: "LKR" | "EUR") => {
+  const formatRevenue = (eurAmount: number | string) => {
     const eur = typeof eurAmount === "string" ? parseFloat(eurAmount) || 0 : eurAmount || 0;
-    if (currency === "LKR") {
-      const lkr = Math.round(eur * 340);
-      return `Rs ${lkr.toLocaleString()}`;
-    }
     return `€${eur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
 
-  const formatCompactRevenue = (val: number, currency: "LKR" | "EUR") => {
-    if (currency === "LKR") {
-      if (val >= 1000000) return `Rs ${(val / 1000000).toFixed(1)}M`;
-      if (val >= 1000) return `Rs ${(val / 1000).toFixed(0)}k`;
-      return `Rs ${val}`;
-    }
+  const formatCompactRevenue = (val: number) => {
     if (val >= 1000) return `€${(val / 1000).toFixed(1)}k`;
-    return `€${val}`;
+    return `€${Math.round(val)}`;
   };
 
   const revenueDailyData = (bookingPlots?.daily || []).map((d) => {
     const eur = parseFloat(d.revenue) || 0;
-    const value = revenueCurrency === "LKR" ? Math.round(eur * 340) : Math.round(eur * 100) / 100;
+    const value = Math.round(eur * 100) / 100;
     return {
       ...d,
       eurRevenue: eur,
@@ -284,7 +274,7 @@ export default function AdminDashboard() {
 
   const revenueMonthlyData = (bookingPlots?.monthly || []).map((m) => {
     const eur = parseFloat(m.revenue) || 0;
-    const value = revenueCurrency === "LKR" ? Math.round(eur * 340) : Math.round(eur * 100) / 100;
+    const value = Math.round(eur * 100) / 100;
     return {
       ...m,
       eurRevenue: eur,
@@ -294,7 +284,7 @@ export default function AdminDashboard() {
 
   const revenueYearlyData = (bookingPlots?.yearly || []).map((y) => {
     const eur = parseFloat(y.revenue) || 0;
-    const value = revenueCurrency === "LKR" ? Math.round(eur * 340) : Math.round(eur * 100) / 100;
+    const value = Math.round(eur * 100) / 100;
     return {
       ...y,
       eurRevenue: eur,
@@ -361,12 +351,10 @@ export default function AdminDashboard() {
       }
 
       const eurAmount = data.eurRevenue ?? (parseFloat(data.revenue) || 0);
-      const lkrAmount = Math.round(eurAmount * 340);
-      const mainAmountStr = revenueCurrency === "LKR" ? `Rs ${lkrAmount.toLocaleString()}` : `€${eurAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      const secondaryAmountStr = revenueCurrency === "LKR" ? `≈ €${eurAmount.toFixed(2)} EUR` : `≈ Rs ${lkrAmount.toLocaleString()} LKR`;
+      const mainAmountStr = `€${eurAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
       return (
-        <div className="bg-[#071E2E]/95 backdrop-blur-xl border border-[#FBBF24]/35 rounded-2xl p-4 shadow-[0_15px_35px_rgba(7,30,46,0.4)] text-white min-w-[200px] animate-in fade-in zoom-in-95 duration-150">
+        <div className="bg-[#071E2E]/95 backdrop-blur-xl border border-[#FBBF24]/35 rounded-2xl p-4 shadow-[0_15px_35px_rgba(7,30,46,0.4)] text-white min-w-[190px] animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 mb-2.5">
             <span className="text-[10px] font-mono uppercase tracking-widest text-[#FBBF24] font-black">
               {titleLabel}
@@ -375,15 +363,11 @@ export default function AdminDashboard() {
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-white/70 font-medium">Revenue ({revenueCurrency}):</span>
+              <span className="text-xs text-white/75 font-medium">Revenue (EUR):</span>
               <span className="text-base font-serif font-black text-[#FBBF24]">{mainAmountStr}</span>
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-[11px] text-white/50 font-medium">Converted:</span>
-              <span className="text-[11px] font-bold text-slate-300 font-mono">{secondaryAmountStr}</span>
-            </div>
-            <div className="flex items-center justify-between gap-4 pt-1 border-t border-white/5">
-              <span className="text-xs text-white/70 font-medium">Bookings:</span>
+            <div className="flex items-center justify-between gap-4 pt-1 border-t border-white/10">
+              <span className="text-xs text-white/75 font-medium">Bookings:</span>
               <span className="text-xs font-bold text-[#FBBF24] font-mono">{data.bookings} total</span>
             </div>
           </div>
@@ -419,24 +403,38 @@ export default function AdminDashboard() {
     ? parseFloat(dash.yearRevenue)
     : (currentYearRevenue > 0 ? currentYearRevenue : 0);
 
+  const totalBookingsCount = Number(dash?.totalBookings ?? currentTotalBookings ?? 0);
+
   const METRICS = [
-    { label: "Today's Bookings", value: dash?.todayBookings ?? 0, icon: Calendar, color: "text-blue-500" },
-    { label: "Year Revenue", value: `€${Math.round(displayYearRevenue).toLocaleString()}`, icon: Euro, color: "text-emerald-500" },
-    { label: "Active Guests", value: guestsCount, icon: Users, color: "text-purple-500" },
-    { label: "Total Bookings", value: dash?.totalBookings ?? currentTotalBookings ?? 0, icon: TrendingUp, color: "text-orange-500" },
-    { label: "Total Rooms", value: roomsCount, icon: BedDouble, color: "text-cyan-500" },
-    { label: "Packages", value: packagesCount, icon: PackageOpen, color: "text-indigo-500" },
-    { label: "Experiences", value: experiencesCount, icon: Compass, color: "text-teal-500" },
-    { label: "Unread Messages", value: unreadMessagesCount, icon: Mail, color: "text-rose-500" },
-    { label: "Unapproved Reviews", value: unapprovedReviewsCount, icon: MessageSquare, color: "text-red-500" },
-    { label: "Approved Reviews", value: approvedReviewsCount, icon: CheckCircle, color: "text-emerald-500" },
-    { label: "Pending Images", value: pendingImagesCount, icon: ImageIcon, color: "text-amber-500" },
-    { label: "Total Blogs", value: blogsCount, icon: PenTool, color: "text-sky-500" },
+    { label: "Today's Bookings", value: dash?.todayBookings ?? 0, icon: Calendar, color: "text-blue-500", pulseClass: "" },
+    { label: "Year Revenue", value: `€${Math.round(displayYearRevenue).toLocaleString()}`, icon: Euro, color: "text-emerald-500", pulseClass: "" },
+    { label: "Active Guests", value: guestsCount, icon: Users, color: "text-purple-500", pulseClass: "" },
+    {
+      label: "Total Bookings",
+      value: totalBookingsCount,
+      icon: TrendingUp,
+      color: "text-orange-500",
+      pulseClass: totalBookingsCount > 0 ? "admin-metric-pulse-orange" : "",
+    },
+    { label: "Total Rooms", value: roomsCount, icon: BedDouble, color: "text-cyan-500", pulseClass: "" },
+    { label: "Packages", value: packagesCount, icon: PackageOpen, color: "text-indigo-500", pulseClass: "" },
+    { label: "Experiences", value: experiencesCount, icon: Compass, color: "text-teal-500", pulseClass: "" },
+    {
+      label: "Unread Messages",
+      value: unreadMessagesCount,
+      icon: Mail,
+      color: "text-rose-500",
+      pulseClass: unreadMessagesCount > 0 ? "admin-metric-pulse-rose" : "",
+    },
+    { label: "Unapproved Reviews", value: unapprovedReviewsCount, icon: MessageSquare, color: "text-red-500", pulseClass: "" },
+    { label: "Approved Reviews", value: approvedReviewsCount, icon: CheckCircle, color: "text-emerald-500", pulseClass: "" },
+    { label: "Pending Images", value: pendingImagesCount, icon: ImageIcon, color: "text-amber-500", pulseClass: "" },
+    { label: "Total Blogs", value: blogsCount, icon: PenTool, color: "text-sky-500", pulseClass: "" },
   ];
 
   return (
     <AdminLayout>
-      <div className="p-8 md:p-12 max-w-7xl mx-auto space-y-10">
+      <div className="p-6 md:p-10 max-w-[1440px] mx-auto space-y-8">
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -453,7 +451,7 @@ export default function AdminDashboard() {
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden rounded-[2.4rem] sm:rounded-[3rem] border border-white/80 shadow-[0_24px_70px_rgba(11,61,94,0.06),0_0_0_1px_rgba(251,191,36,0.18)_inset] backdrop-blur-2xl p-6 sm:p-8 md:p-10"
+          className="relative overflow-hidden rounded-[2.4rem] sm:rounded-[3rem] border border-[#0B3D5E]/12 shadow-[0_24px_70px_rgba(11,61,94,0.07),0_0_0_1px_rgba(251,191,36,0.2)_inset] backdrop-blur-2xl p-6 sm:p-8 md:p-10"
           style={{
             background: 'linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(254,251,243,0.55) 45%, rgba(245,249,252,0.72) 100%)',
           }}
@@ -507,17 +505,17 @@ export default function AdminDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.04, duration: 0.4, ease: "easeOut" }}
                     whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                    className="group relative bg-white/80 hover:bg-white backdrop-blur-md rounded-[2rem] p-5 sm:p-6 border border-white/95 hover:border-[#FBBF24]/50 shadow-[0_8px_25px_rgba(11,61,94,0.04)] hover:shadow-[0_16px_35px_rgba(251,191,36,0.16)] transition-all duration-300 cursor-default flex flex-col justify-between overflow-hidden"
+                    className={`group relative bg-white rounded-[1.75rem] p-5 sm:p-6 border-[1.5px] border-[#0B3D5E]/15 hover:border-[#F5A623]/75 shadow-[0_6px_22px_rgba(11,61,94,0.07)] hover:shadow-[0_14px_32px_rgba(11,61,94,0.12)] transition-all duration-300 cursor-default flex flex-col justify-between overflow-hidden ${m.pulseClass}`}
                     data-testid={`metric-${m.label.toLowerCase().replace(/ /g, "-")}`}
                   >
-                    {/* Top subtle golden hairline accent on hover */}
-                    <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#FBBF24] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    {/* Crisp top coastal accent hairline */}
+                    <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#0B3D5E]/15 via-[#4BBCCC]/55 to-[#FBBF24]/55 opacity-75 group-hover:opacity-100 transition-opacity duration-300" />
 
-                    <div className="flex items-start justify-between gap-2 mb-4">
-                      <span className="text-[10px] font-black text-slate-400 group-hover:text-slate-600 uppercase tracking-widest transition-colors leading-tight">
+                    <div className="flex items-start justify-between gap-2.5 mb-4">
+                      <span className="text-[11px] sm:text-xs font-extrabold text-[#0B3D5E]/85 group-hover:text-[#0B3D5E] uppercase tracking-[0.11em] transition-colors leading-snug">
                         {m.label}
                       </span>
-                      <div className={`p-2.5 rounded-xl ${m.color.replace('text-', 'bg-').replace('500', '50')} ${m.color} shadow-xs group-hover:scale-110 transition-transform duration-300 shrink-0`}>
+                      <div className={`p-2.5 rounded-xl border border-slate-200/70 ${m.color.replace('text-', 'bg-').replace('500', '50')} ${m.color} shadow-xs group-hover:scale-110 transition-transform duration-300 shrink-0`}>
                         <m.icon className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
                     </div>
@@ -529,88 +527,41 @@ export default function AdminDashboard() {
           </div>
         </motion.div>
 
-        {/* ── Booking Volume Intelligence & Plots Deck ── */}
+        {/* ── Side-by-Side Analytics Intelligence Decks (Volume & Revenue) ── */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
+        {/* ── 1. Booking Volume Intelligence & Plots Deck ── */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden rounded-[2.4rem] sm:rounded-[3rem] border border-white/80 shadow-[0_24px_70px_rgba(11,61,94,0.06),0_0_0_1px_rgba(251,191,36,0.18)_inset] backdrop-blur-2xl p-6 sm:p-8 md:p-10"
+          className="relative overflow-hidden rounded-[2rem] border-[1.5px] border-[#0B3D5E]/15 shadow-[0_18px_50px_rgba(11,61,94,0.07),0_0_0_1px_rgba(251,191,36,0.18)_inset] backdrop-blur-2xl p-5 sm:p-6 flex flex-col justify-between"
           style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(254,251,243,0.65) 50%, rgba(245,249,252,0.8) 100%)',
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(254,251,243,0.72) 50%, rgba(245,249,252,0.88) 100%)',
           }}
         >
           {/* Subtle top golden accent hairline */}
           <div
-            className="absolute top-0 inset-x-8 sm:inset-x-12 h-[2px] pointer-events-none"
+            className="absolute top-0 inset-x-8 h-[2px] pointer-events-none"
             style={{ background: 'linear-gradient(90deg, transparent, rgba(251,191,36,0.85), transparent)' }}
           />
 
           {/* Ambient corner radial warmth glows */}
-          <div className="absolute -top-24 -right-24 w-72 h-72 bg-[#FBBF24]/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-[#0B3D5E]/05 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#FBBF24]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-[#0B3D5E]/05 rounded-full blur-3xl pointer-events-none" />
 
           {/* Section Header with Controls */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6 pb-6 border-b border-slate-200/60 relative z-30">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#071E2E] to-[#0B3D5E] flex items-center justify-center text-[#FBBF24] shadow-md shadow-[#0B3D5E]/20 shrink-0">
-                <BarChart2 className="w-5 h-5 text-[#FBBF24]" />
-              </div>
-              <div>
-                <h2 className="text-xl font-serif font-black text-[#0B3D5E] tracking-tight">Booking Volume Intelligence & Plots</h2>
-              </div>
-            </div>
-
-            {/* View Mode Switcher & Filters */}
-            <div className="flex flex-wrap items-center gap-3 relative z-30">
-              {/* Plot Mode Tabs */}
-              <div className="bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70 flex items-center shadow-xs shrink-0">
-                <button
-                  onClick={() => setPlotView("daily")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    plotView === "daily"
-                      ? "bg-white text-[#0B3D5E] shadow-sm shadow-slate-200/50 scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>Daily</span>
-                </button>
-                <button
-                  onClick={() => setPlotView("monthly")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    plotView === "monthly"
-                      ? "bg-white text-[#0B3D5E] shadow-sm shadow-slate-200/50 scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  <BarChart2 className="w-3.5 h-3.5" />
-                  <span>Monthly</span>
-                </button>
-                <button
-                  onClick={() => setPlotView("yearly")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    plotView === "yearly"
-                      ? "bg-white text-[#0B3D5E] shadow-sm shadow-slate-200/50 scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>Yearly</span>
-                </button>
-                <button
-                  onClick={() => setPlotView("all")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    plotView === "all"
-                      ? "bg-white text-[#0B3D5E] shadow-sm shadow-slate-200/50 scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>All Plots</span>
-                </button>
+          <div className="flex flex-col gap-4 mb-5 pb-4 border-b border-slate-200/70 relative z-30">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#071E2E] to-[#0B3D5E] flex items-center justify-center text-[#FBBF24] shadow-md shadow-[#0B3D5E]/20 shrink-0">
+                  <BarChart2 className="w-5 h-5 text-[#FBBF24]" />
+                </div>
+                <h2 className="text-lg font-serif font-black text-[#0B3D5E] tracking-tight leading-snug">
+                  Booking Volume Intelligence &amp; Plots
+                </h2>
               </div>
 
-              {/* Month & Year Selectors (Grouped Together) */}
+              {/* Month & Year Selectors */}
               <div className="flex items-center gap-2 shrink-0">
                 {(plotView === "daily" || plotView === "all") && (
                   <LuxurySelect
@@ -628,35 +579,83 @@ export default function AdminDashboard() {
                 />
               </div>
             </div>
+
+            {/* Plot Mode Tabs */}
+            <div className="bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 grid grid-cols-4 gap-1 shadow-xs">
+              <button
+                onClick={() => setPlotView("daily")}
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 cursor-pointer ${
+                  plotView === "daily"
+                    ? "bg-white text-[#0B3D5E] shadow-sm"
+                    : "text-slate-600 hover:text-[#0B3D5E]"
+                }`}
+              >
+                <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                <span>Daily</span>
+              </button>
+              <button
+                onClick={() => setPlotView("monthly")}
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 cursor-pointer ${
+                  plotView === "monthly"
+                    ? "bg-white text-[#0B3D5E] shadow-sm"
+                    : "text-slate-600 hover:text-[#0B3D5E]"
+                }`}
+              >
+                <BarChart2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Monthly</span>
+              </button>
+              <button
+                onClick={() => setPlotView("yearly")}
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 cursor-pointer ${
+                  plotView === "yearly"
+                    ? "bg-white text-[#0B3D5E] shadow-sm"
+                    : "text-slate-600 hover:text-[#0B3D5E]"
+                }`}
+              >
+                <Calendar className="w-3.5 h-3.5 shrink-0" />
+                <span>Yearly</span>
+              </button>
+              <button
+                onClick={() => setPlotView("all")}
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 cursor-pointer ${
+                  plotView === "all"
+                    ? "bg-white text-[#0B3D5E] shadow-sm"
+                    : "text-slate-600 hover:text-[#0B3D5E]"
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                <span>All</span>
+              </button>
+            </div>
           </div>
 
-          {/* Quick Metrics KPI Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 relative z-10">
-            <div className="bg-white/85 rounded-2xl p-3.5 sm:p-4 border border-white/95 shadow-xs">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Selected Month Bookings</span>
-              <div className="flex items-baseline gap-1.5">
+          {/* Quick Metrics KPI Strip (Clean 2x2 Grid) */}
+          <div className="grid grid-cols-2 gap-3 mb-5 relative z-10">
+            <div className="bg-white rounded-2xl p-3.5 border border-[#0B3D5E]/12 shadow-xs">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B3D5E]/75 block mb-0.5">Selected Month Bookings</span>
+              <div className="flex items-baseline gap-1.5 flex-wrap">
                 <span className="text-2xl font-serif font-black text-[#0B3D5E]">{currentMonthBookings}</span>
-                <span className="text-[11px] text-slate-400 font-medium">in {MONTHS.find(m => m.value === selectedMonth)?.label}</span>
+                <span className="text-[11px] text-slate-500 font-semibold">in {MONTHS.find(m => m.value === selectedMonth)?.label}</span>
               </div>
             </div>
-            <div className="bg-white/85 rounded-2xl p-3.5 sm:p-4 border border-white/95 shadow-xs">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Selected Year Bookings</span>
-              <div className="flex items-baseline gap-1.5">
+            <div className="bg-white rounded-2xl p-3.5 border border-[#0B3D5E]/12 shadow-xs">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B3D5E]/75 block mb-0.5">Selected Year Bookings</span>
+              <div className="flex items-baseline gap-1.5 flex-wrap">
                 <span className="text-2xl font-serif font-black text-[#0B3D5E]">{currentYearBookings}</span>
-                <span className="text-[11px] text-slate-400 font-medium">in {selectedYear}</span>
+                <span className="text-[11px] text-slate-500 font-semibold">in {selectedYear}</span>
               </div>
             </div>
-            <div className="bg-white/85 rounded-2xl p-3.5 sm:p-4 border border-white/95 shadow-xs">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Total System Bookings</span>
-              <div className="flex items-baseline gap-1.5">
+            <div className="bg-white rounded-2xl p-3.5 border border-[#0B3D5E]/12 shadow-xs">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B3D5E]/75 block mb-0.5">Total System Bookings</span>
+              <div className="flex items-baseline gap-1.5 flex-wrap">
                 <span className="text-2xl font-serif font-black text-[#0B3D5E]">{currentTotalBookings}</span>
-                <span className="text-[11px] text-emerald-600 font-bold">Live Recorded</span>
+                <span className="text-[11px] text-emerald-700 font-bold">Live Recorded</span>
               </div>
             </div>
-            <div className="bg-white/85 rounded-2xl p-3.5 sm:p-4 border border-white/95 shadow-xs">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Tracking Window</span>
-              <div className="flex items-center gap-1.5 mt-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="bg-white rounded-2xl p-3.5 border border-[#0B3D5E]/12 shadow-xs">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B3D5E]/75 block mb-0.5">Tracking Window</span>
+              <div className="flex items-center gap-1.5 mt-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                 <span className="text-xs font-bold text-[#0B3D5E] font-mono">{MONTHS.find(m => m.value === selectedMonth)?.label} {selectedYear}</span>
               </div>
             </div>
@@ -678,7 +677,7 @@ export default function AdminDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -15 }}
                     transition={{ duration: 0.35, ease: "easeOut" }}
-                    className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm"
+                    className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                       <div>
@@ -688,9 +687,6 @@ export default function AdminDashboard() {
                             • {MONTHS.find(m => m.value === selectedMonth)?.label} {selectedYear}
                           </span>
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Line chart plotting daily booking counts across days 1–{bookingPlots?.daily?.length || 31} to pinpoint demand peaks and low-demand days.
-                        </p>
                       </div>
                       <div className="flex items-center gap-2 text-[11px] font-bold text-[#0B3D5E] bg-[#0B3D5E]/5 px-3 py-1 rounded-full border border-[#0B3D5E]/10 shrink-0 self-start sm:self-auto">
                         <span className="w-2.5 h-0.5 bg-[#0B3D5E] rounded-full" />
@@ -752,7 +748,7 @@ export default function AdminDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -15 }}
                     transition={{ duration: 0.35, ease: "easeOut" }}
-                    className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm"
+                    className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                       <div>
@@ -762,9 +758,6 @@ export default function AdminDashboard() {
                             • {selectedYear}
                           </span>
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Bar chart comparing monthly booking performance across all 12 calendar months to analyze seasonal variance.
-                        </p>
                       </div>
                       <div className="flex items-center gap-2 text-[11px] font-bold text-[#D97706] bg-[#FBBF24]/15 px-3 py-1 rounded-full border border-[#FBBF24]/30 shrink-0 self-start sm:self-auto">
                         <span className="w-2.5 h-2.5 rounded-sm bg-[#FBBF24]" />
@@ -825,7 +818,7 @@ export default function AdminDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -15 }}
                     transition={{ duration: 0.35, ease: "easeOut" }}
-                    className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm"
+                    className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                       <div>
@@ -835,9 +828,6 @@ export default function AdminDashboard() {
                             • 2023 – 2026+
                           </span>
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Bar chart tracking multi-year reservation volumes to understand long-term hospitality business expansion.
-                        </p>
                       </div>
                       <div className="flex items-center gap-2 text-[11px] font-bold text-[#0B3D5E] bg-[#0B3D5E]/10 px-3 py-1 rounded-full border border-[#0B3D5E]/20 shrink-0 self-start sm:self-auto">
                         <span className="w-2.5 h-2.5 rounded-sm bg-[#0B3D5E]" />
@@ -901,7 +891,7 @@ export default function AdminDashboard() {
                     className="space-y-6"
                   >
                     {/* Daily Line Chart */}
-                    <div className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm">
+                    <div className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-sm font-black uppercase tracking-widest text-[#0B3D5E]">
                           1. Daily Bookings Line Chart • {MONTHS.find(m => m.value === selectedMonth)?.label} {selectedYear}
@@ -945,7 +935,7 @@ export default function AdminDashboard() {
                     {/* Monthly & Yearly Side-by-Side */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                       {/* Monthly Bar Chart */}
-                      <div className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm">
+                      <div className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]">
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="text-sm font-black uppercase tracking-widest text-[#0B3D5E]">
                             2. Monthly Bookings Bar Chart • {selectedYear}
@@ -977,7 +967,7 @@ export default function AdminDashboard() {
                       </div>
 
                       {/* Yearly Bar Chart */}
-                      <div className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm">
+                      <div className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]">
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="text-sm font-black uppercase tracking-widest text-[#0B3D5E]">
                             3. Yearly Bookings Bar Chart
@@ -1015,114 +1005,44 @@ export default function AdminDashboard() {
           </div>
         </motion.div>
 
-        {/* ── Booking Revenue Intelligence & Plots Deck ── */}
+        {/* ── 2. Booking Revenue Intelligence & Plots Deck (EUR Only) ── */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden rounded-[2.4rem] sm:rounded-[3rem] border border-white/80 shadow-[0_24px_70px_rgba(11,61,94,0.06),0_0_0_1px_rgba(251,191,36,0.22)_inset] backdrop-blur-2xl p-6 sm:p-8 md:p-10"
+          className="relative overflow-hidden rounded-[2rem] border-[1.5px] border-[#0B3D5E]/15 shadow-[0_18px_50px_rgba(11,61,94,0.07),0_0_0_1px_rgba(251,191,36,0.22)_inset] backdrop-blur-2xl p-5 sm:p-6 flex flex-col justify-between"
           style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(254,251,243,0.65) 50%, rgba(245,249,252,0.85) 100%)',
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(254,251,243,0.72) 50%, rgba(245,249,252,0.88) 100%)',
           }}
         >
           {/* Top golden accent hairline matching hotel brand */}
           <div
-            className="absolute top-0 inset-x-8 sm:inset-x-12 h-[2px] pointer-events-none"
+            className="absolute top-0 inset-x-8 h-[2px] pointer-events-none"
             style={{ background: 'linear-gradient(90deg, transparent, rgba(251,191,36,0.9), transparent)' }}
           />
 
           {/* Ambient corner radial warmth glows */}
-          <div className="absolute -top-24 -right-24 w-72 h-72 bg-[#FBBF24]/12 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-[#0B3D5E]/06 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#FBBF24]/12 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-[#0B3D5E]/06 rounded-full blur-3xl pointer-events-none" />
 
           {/* Section Header with Controls */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6 pb-6 border-b border-slate-200/60 relative z-30">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#071E2E] to-[#0B3D5E] flex items-center justify-center text-[#FBBF24] shadow-md shadow-[#0B3D5E]/20 shrink-0">
-                <Coins className="w-5 h-5 text-[#FBBF24]" />
-              </div>
-              <div>
-                <h2 className="text-xl font-serif font-black text-[#0B3D5E] tracking-tight">Booking Revenue Intelligence & Plots</h2>
-              </div>
-            </div>
-
-            {/* View Mode Switcher, Currency & Filters */}
-            <div className="flex flex-wrap items-center gap-3 relative z-30">
-              {/* Currency Toggle (LKR vs EUR) */}
-              <div className="bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70 flex items-center shadow-xs shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setRevenueCurrency("LKR")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    revenueCurrency === "LKR"
-                      ? "bg-[#0B3D5E] text-[#FBBF24] shadow-sm scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  LKR (Rs)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRevenueCurrency("EUR")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    revenueCurrency === "EUR"
-                      ? "bg-[#0B3D5E] text-[#FBBF24] shadow-sm scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  EUR (€)
-                </button>
+          <div className="flex flex-col gap-4 mb-5 pb-4 border-b border-slate-200/70 relative z-30">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#071E2E] to-[#0B3D5E] flex items-center justify-center text-[#FBBF24] shadow-md shadow-[#0B3D5E]/20 shrink-0">
+                  <Coins className="w-5 h-5 text-[#FBBF24]" />
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-lg font-serif font-black text-[#0B3D5E] tracking-tight leading-snug">
+                    Booking Revenue Intelligence &amp; Plots
+                  </h2>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#0B3D5E] text-[#FBBF24]">
+                    EUR (€)
+                  </span>
+                </div>
               </div>
 
-              {/* Plot Mode Tabs */}
-              <div className="bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70 flex items-center shadow-xs shrink-0">
-                <button
-                  onClick={() => setRevenuePlotView("daily")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    revenuePlotView === "daily"
-                      ? "bg-white text-[#0B3D5E] shadow-sm shadow-slate-200/50 scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>Daily</span>
-                </button>
-                <button
-                  onClick={() => setRevenuePlotView("monthly")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    revenuePlotView === "monthly"
-                      ? "bg-white text-[#0B3D5E] shadow-sm shadow-slate-200/50 scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  <BarChart2 className="w-3.5 h-3.5" />
-                  <span>Monthly</span>
-                </button>
-                <button
-                  onClick={() => setRevenuePlotView("yearly")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    revenuePlotView === "yearly"
-                      ? "bg-white text-[#0B3D5E] shadow-sm shadow-slate-200/50 scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>Yearly</span>
-                </button>
-                <button
-                  onClick={() => setRevenuePlotView("all")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                    revenuePlotView === "all"
-                      ? "bg-white text-[#0B3D5E] shadow-sm shadow-slate-200/50 scale-[1.02]"
-                      : "text-slate-500 hover:text-[#0B3D5E]"
-                  }`}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>All Plots</span>
-                </button>
-              </div>
-
-              {/* Month & Year Selectors (Always grouped together) */}
+              {/* Month & Year Selectors */}
               <div className="flex items-center gap-2 shrink-0">
                 {(revenuePlotView === "daily" || revenuePlotView === "all") && (
                   <LuxurySelect
@@ -1140,43 +1060,91 @@ export default function AdminDashboard() {
                 />
               </div>
             </div>
+
+            {/* Plot Mode Tabs */}
+            <div className="bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 grid grid-cols-4 gap-1 shadow-xs">
+              <button
+                onClick={() => setRevenuePlotView("daily")}
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 cursor-pointer ${
+                  revenuePlotView === "daily"
+                    ? "bg-white text-[#0B3D5E] shadow-sm"
+                    : "text-slate-600 hover:text-[#0B3D5E]"
+                }`}
+              >
+                <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                <span>Daily</span>
+              </button>
+              <button
+                onClick={() => setRevenuePlotView("monthly")}
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 cursor-pointer ${
+                  revenuePlotView === "monthly"
+                    ? "bg-white text-[#0B3D5E] shadow-sm"
+                    : "text-slate-600 hover:text-[#0B3D5E]"
+                }`}
+              >
+                <BarChart2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Monthly</span>
+              </button>
+              <button
+                onClick={() => setRevenuePlotView("yearly")}
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 cursor-pointer ${
+                  revenuePlotView === "yearly"
+                    ? "bg-white text-[#0B3D5E] shadow-sm"
+                    : "text-slate-600 hover:text-[#0B3D5E]"
+                }`}
+              >
+                <Calendar className="w-3.5 h-3.5 shrink-0" />
+                <span>Yearly</span>
+              </button>
+              <button
+                onClick={() => setRevenuePlotView("all")}
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all duration-200 cursor-pointer ${
+                  revenuePlotView === "all"
+                    ? "bg-white text-[#0B3D5E] shadow-sm"
+                    : "text-slate-600 hover:text-[#0B3D5E]"
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                <span>All</span>
+              </button>
+            </div>
           </div>
 
-          {/* Quick Metrics KPI Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 relative z-10">
-            <div className="bg-white/85 rounded-2xl p-3.5 sm:p-4 border border-white/95 shadow-xs">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Selected Month Revenue</span>
-              <div className="flex items-baseline gap-1.5">
+          {/* Quick Metrics KPI Strip (Clean 2x2 Grid, EUR Only) */}
+          <div className="grid grid-cols-2 gap-3 mb-5 relative z-10">
+            <div className="bg-white rounded-2xl p-3.5 border border-[#0B3D5E]/12 shadow-xs">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B3D5E]/75 block mb-0.5">Selected Month Revenue</span>
+              <div className="flex items-baseline gap-1.5 flex-wrap">
                 <span className="text-xl sm:text-2xl font-serif font-black text-[#0B3D5E]">
-                  {formatRevenue(currentMonthRevenue, revenueCurrency)}
+                  {formatRevenue(currentMonthRevenue)}
                 </span>
-                <span className="text-[11px] text-slate-400 font-medium">in {MONTHS.find(m => m.value === selectedMonth)?.label}</span>
+                <span className="text-[11px] text-slate-500 font-semibold">in {MONTHS.find(m => m.value === selectedMonth)?.label}</span>
               </div>
             </div>
-            <div className="bg-white/85 rounded-2xl p-3.5 sm:p-4 border border-white/95 shadow-xs">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Selected Year Revenue</span>
-              <div className="flex items-baseline gap-1.5">
+            <div className="bg-white rounded-2xl p-3.5 border border-[#0B3D5E]/12 shadow-xs">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B3D5E]/75 block mb-0.5">Selected Year Revenue</span>
+              <div className="flex items-baseline gap-1.5 flex-wrap">
                 <span className="text-xl sm:text-2xl font-serif font-black text-[#0B3D5E]">
-                  {formatRevenue(currentYearRevenue, revenueCurrency)}
+                  {formatRevenue(currentYearRevenue)}
                 </span>
-                <span className="text-[11px] text-slate-400 font-medium">in {selectedYear}</span>
+                <span className="text-[11px] text-slate-500 font-semibold">in {selectedYear}</span>
               </div>
             </div>
-            <div className="bg-white/85 rounded-2xl p-3.5 sm:p-4 border border-white/95 shadow-xs">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Total System Revenue</span>
-              <div className="flex items-baseline gap-1.5">
+            <div className="bg-white rounded-2xl p-3.5 border border-[#0B3D5E]/12 shadow-xs">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B3D5E]/75 block mb-0.5">Total System Revenue</span>
+              <div className="flex items-baseline gap-1.5 flex-wrap">
                 <span className="text-xl sm:text-2xl font-serif font-black text-[#0B3D5E]">
-                  {formatRevenue(currentTotalRevenue, revenueCurrency)}
+                  {formatRevenue(currentTotalRevenue)}
                 </span>
                 <span className="text-[11px] text-[#B45309] font-bold">Live Recorded</span>
               </div>
             </div>
-            <div className="bg-white/85 rounded-2xl p-3.5 sm:p-4 border border-white/95 shadow-xs">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Currency & Window</span>
-              <div className="flex items-center gap-1.5 mt-1">
-                <span className="w-2 h-2 rounded-full bg-[#FBBF24] animate-pulse" />
+            <div className="bg-white rounded-2xl p-3.5 border border-[#0B3D5E]/12 shadow-xs">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B3D5E]/75 block mb-0.5">Currency &amp; Window</span>
+              <div className="flex items-center gap-1.5 mt-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#FBBF24] animate-pulse shrink-0" />
                 <span className="text-xs font-bold text-[#0B3D5E] font-mono">
-                  {revenueCurrency} • {MONTHS.find(m => m.value === selectedMonth)?.label} {selectedYear}
+                  EUR • {MONTHS.find(m => m.value === selectedMonth)?.label} {selectedYear}
                 </span>
               </div>
             </div>
@@ -1198,7 +1166,7 @@ export default function AdminDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -15 }}
                     transition={{ duration: 0.35, ease: "easeOut" }}
-                    className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm"
+                    className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                       <div>
@@ -1208,13 +1176,10 @@ export default function AdminDashboard() {
                             • {MONTHS.find(m => m.value === selectedMonth)?.label} {selectedYear}
                           </span>
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Line chart plotting daily revenue fluctuations across days 1–{bookingPlots?.daily?.length || 31} to pinpoint high-revenue and low-revenue days.
-                        </p>
                       </div>
                       <div className="flex items-center gap-2 text-[11px] font-bold text-[#0B3D5E] bg-[#0B3D5E]/5 px-3 py-1 rounded-full border border-[#0B3D5E]/15 shrink-0 self-start sm:self-auto">
                         <span className="w-2.5 h-0.5 bg-[#0B3D5E] rounded-full" />
-                        <span>Daily Revenue ({revenueCurrency})</span>
+                        <span>Daily Revenue (EUR)</span>
                       </div>
                     </div>
 
@@ -1239,7 +1204,7 @@ export default function AdminDashboard() {
                           tick={{ fontSize: 11, fill: "#64748b" }} 
                           tickLine={false} 
                           axisLine={false}
-                          tickFormatter={(v) => formatCompactRevenue(v, revenueCurrency)}
+                          tickFormatter={(v) => formatCompactRevenue(v)}
                         />
                         <Tooltip content={<CustomRevenuePlotTooltip mode="daily" />} />
                         <Area
@@ -1273,7 +1238,7 @@ export default function AdminDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -15 }}
                     transition={{ duration: 0.35, ease: "easeOut" }}
-                    className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm"
+                    className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                       <div>
@@ -1283,13 +1248,10 @@ export default function AdminDashboard() {
                             • {selectedYear}
                           </span>
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Bar chart comparing monthly revenue performance across all 12 calendar months to analyze seasonal revenue variance.
-                        </p>
                       </div>
                       <div className="flex items-center gap-2 text-[11px] font-bold text-[#B45309] bg-[#FBBF24]/15 px-3 py-1 rounded-full border border-[#FBBF24]/30 shrink-0 self-start sm:self-auto">
                         <span className="w-2.5 h-2.5 rounded-sm bg-[#FBBF24]" />
-                        <span>Monthly Revenue ({revenueCurrency})</span>
+                        <span>Monthly Revenue (EUR)</span>
                       </div>
                     </div>
 
@@ -1313,7 +1275,7 @@ export default function AdminDashboard() {
                           tick={{ fontSize: 11, fill: "#64748b" }} 
                           tickLine={false} 
                           axisLine={false}
-                          tickFormatter={(v) => formatCompactRevenue(v, revenueCurrency)}
+                          tickFormatter={(v) => formatCompactRevenue(v)}
                         />
                         <Tooltip content={<CustomRevenuePlotTooltip mode="monthly" />} />
                         <Bar 
@@ -1343,7 +1305,7 @@ export default function AdminDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -15 }}
                     transition={{ duration: 0.35, ease: "easeOut" }}
-                    className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm"
+                    className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                       <div>
@@ -1353,13 +1315,10 @@ export default function AdminDashboard() {
                             • 2023 – 2026+
                           </span>
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Bar chart tracking multi-year revenue performance to evaluate long-term hospitality business expansion.
-                        </p>
                       </div>
                       <div className="flex items-center gap-2 text-[11px] font-bold text-[#0B3D5E] bg-[#0B3D5E]/5 px-3 py-1 rounded-full border border-[#0B3D5E]/15 shrink-0 self-start sm:self-auto">
                         <span className="w-2.5 h-2.5 rounded-sm bg-[#0B3D5E]" />
-                        <span>Annual Revenue ({revenueCurrency})</span>
+                        <span>Annual Revenue (EUR)</span>
                       </div>
                     </div>
 
@@ -1384,7 +1343,7 @@ export default function AdminDashboard() {
                           tick={{ fontSize: 11, fill: "#64748b" }} 
                           tickLine={false} 
                           axisLine={false}
-                          tickFormatter={(v) => formatCompactRevenue(v, revenueCurrency)}
+                          tickFormatter={(v) => formatCompactRevenue(v)}
                         />
                         <Tooltip content={<CustomRevenuePlotTooltip mode="yearly" />} />
                         <Bar 
@@ -1417,12 +1376,12 @@ export default function AdminDashboard() {
                     className="space-y-6"
                   >
                     {/* Daily Revenue Line Chart */}
-                    <div className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm">
+                    <div className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-sm font-black uppercase tracking-widest text-[#0B3D5E]">
                           1. Daily Revenue Line Chart • {MONTHS.find(m => m.value === selectedMonth)?.label} {selectedYear}
                         </h3>
-                        <span className="text-xs font-bold text-[#0B3D5E] font-mono">Date 1–31 ({revenueCurrency})</span>
+                        <span className="text-xs font-bold text-[#0B3D5E] font-mono">Date 1–31 (EUR)</span>
                       </div>
                       <ResponsiveContainer width="100%" height={260}>
                         <AreaChart data={revenueDailyData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
@@ -1434,7 +1393,7 @@ export default function AdminDashboard() {
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                           <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
-                          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactRevenue(v, revenueCurrency)} />
+                          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactRevenue(v)} />
                           <Tooltip content={<CustomRevenuePlotTooltip mode="daily" />} />
                           <Area
                             type="monotone"
@@ -1461,12 +1420,12 @@ export default function AdminDashboard() {
                     {/* Monthly & Yearly Side-by-Side */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                       {/* Monthly Revenue Bar Chart */}
-                      <div className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm">
+                      <div className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]">
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="text-sm font-black uppercase tracking-widest text-[#0B3D5E]">
                             2. Monthly Revenue Bar Chart • {selectedYear}
                           </h3>
-                          <span className="text-xs font-bold text-[#B45309] font-mono">Jan – Dec ({revenueCurrency})</span>
+                          <span className="text-xs font-bold text-[#B45309] font-mono">Jan – Dec (EUR)</span>
                         </div>
                         <ResponsiveContainer width="100%" height={240}>
                           <BarChart data={revenueMonthlyData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
@@ -1478,7 +1437,7 @@ export default function AdminDashboard() {
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                             <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
-                            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactRevenue(v, revenueCurrency)} />
+                            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactRevenue(v)} />
                             <Tooltip content={<CustomRevenuePlotTooltip mode="monthly" />} />
                             <Bar dataKey="revenueValue" radius={[6, 6, 0, 0]} maxBarSize={38} isAnimationActive={true} animationDuration={1000}>
                               {revenueMonthlyData.map((entry) => (
@@ -1493,12 +1452,12 @@ export default function AdminDashboard() {
                       </div>
 
                       {/* Yearly Revenue Bar Chart */}
-                      <div className="bg-white/90 rounded-[2rem] border border-white/95 p-6 shadow-sm">
+                      <div className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 p-6 shadow-[0_6px_20px_rgba(11,61,94,0.05)]">
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="text-sm font-black uppercase tracking-widest text-[#0B3D5E]">
                             3. Yearly Revenue Bar Chart
                           </h3>
-                          <span className="text-xs font-bold text-[#0B3D5E] font-mono">2023 – 2026+ ({revenueCurrency})</span>
+                          <span className="text-xs font-bold text-[#0B3D5E] font-mono">2023 – 2026+ (EUR)</span>
                         </div>
                         <ResponsiveContainer width="100%" height={240}>
                           <BarChart data={revenueYearlyData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
@@ -1511,7 +1470,7 @@ export default function AdminDashboard() {
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                             <XAxis dataKey="year" tick={{ fontSize: 12, fill: "#0B3D5E", fontWeight: 700 }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
-                            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactRevenue(v, revenueCurrency)} />
+                            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactRevenue(v)} />
                             <Tooltip content={<CustomRevenuePlotTooltip mode="yearly" />} />
                             <Bar dataKey="revenueValue" radius={[8, 8, 0, 0]} maxBarSize={48} isAnimationActive={true} animationDuration={1000}>
                               {revenueYearlyData.map((entry) => (
@@ -1531,6 +1490,7 @@ export default function AdminDashboard() {
             )}
           </div>
         </motion.div>
+        </div>
 
         {/* ── Operational Activity & Communications ── */}
         <div className="grid lg:grid-cols-3 gap-8">
@@ -1539,7 +1499,7 @@ export default function AdminDashboard() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="lg:col-span-2 bg-white rounded-[2rem] border border-slate-100 shadow-lg shadow-slate-200/50 p-8"
+            className="lg:col-span-2 bg-white rounded-[2rem] border border-[#0B3D5E]/12 shadow-[0_10px_30px_rgba(11,61,94,0.06)] p-8"
           >
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-sm font-black uppercase tracking-widest text-[#0B3D5E]">Upcoming Check-ins (7 days)</h2>
@@ -1597,7 +1557,7 @@ export default function AdminDashboard() {
           </motion.div>
 
           {/* Unread Messages */}
-          <div className="bg-white rounded-[2rem] border border-slate-100 shadow-lg shadow-slate-200/50 p-8 flex flex-col">
+          <div className="bg-white rounded-[2rem] border border-[#0B3D5E]/12 shadow-[0_10px_30px_rgba(11,61,94,0.06)] p-8 flex flex-col">
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-sm font-black uppercase tracking-widest text-[#0B3D5E]">Unread Messages</h2>
               {messages && Array.isArray(messages) && messages.length > 0 && (

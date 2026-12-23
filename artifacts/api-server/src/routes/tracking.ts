@@ -184,7 +184,8 @@ async function handleCollect(req: Request, res: Response): Promise<void> {
     if (
       normPath.startsWith("/ow-admin") ||
       normPath.startsWith("/admin") ||
-      normPath.includes("/admin/")
+      normPath.includes("/admin/") ||
+      normPath.startsWith("/manage")
     ) {
       res.status(204).end();
       return;
@@ -280,6 +281,46 @@ router.get("/v1/admin/visitors/analytics", requireAdmin, async (req: Request, re
   } catch (err: any) {
     logger.error({ err }, "Failed to load visitor analytics");
     res.status(500).json({ error: "Failed to load visitor analytics: " + (err.message || String(err)) });
+  }
+});
+
+/**
+ * Admin endpoint: 5-year Guest Countries analytics (day-wise, weekly, monthly, yearly)
+ */
+router.get("/v1/admin/visitors/countries", requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const container = getTrackingContainer();
+    const result = await container.getGuestCountriesAnalytics.execute({
+      granularity: typeof req.query.granularity === "string" ? req.query.granularity : undefined,
+      year: typeof req.query.year === "string" ? req.query.year : undefined,
+      month: typeof req.query.month === "string" ? req.query.month : undefined,
+      country: typeof req.query.country === "string" ? req.query.country : undefined,
+      fromDate: typeof req.query.fromDate === "string" ? req.query.fromDate : undefined,
+      toDate: typeof req.query.toDate === "string" ? req.query.toDate : undefined,
+    });
+
+    res.json(result);
+  } catch (err: any) {
+    logger.error({ err }, "Failed to load guest countries analytics");
+    res.status(500).json({ error: "Failed to load guest countries analytics: " + (err.message || String(err)) });
+  }
+});
+
+/**
+ * Admin endpoint: Monthly and Yearly Room Visitors analytics
+ */
+router.get("/v1/admin/visitors/rooms", requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const container = getTrackingContainer();
+    const result = await container.getRoomVisitorsAnalytics.execute({
+      year: typeof req.query.year === "string" ? req.query.year : undefined,
+      month: typeof req.query.month === "string" ? req.query.month : undefined,
+    });
+
+    res.json(result);
+  } catch (err: any) {
+    logger.error({ err }, "Failed to load room visitors analytics");
+    res.status(500).json({ error: "Failed to load room visitors analytics: " + (err.message || String(err)) });
   }
 });
 

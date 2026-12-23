@@ -1842,6 +1842,53 @@ html {
   border-color: transparent;
 }
 
+/* ── Admin Dashboard Metric Card Perimeter Pulse (Balanced & Staggered) ── */
+@keyframes admin-card-pulse-orange {
+  0% {
+    box-shadow: 0 8px 25px rgba(11, 61, 94, 0.05), 0 0 0 0px rgba(249, 115, 22, 0.28);
+    border-color: rgba(249, 115, 22, 0.38);
+  }
+  55% {
+    box-shadow: 0 10px 28px rgba(249, 115, 22, 0.13), 0 0 0 9px rgba(249, 115, 22, 0);
+    border-color: rgba(249, 115, 22, 0.22);
+  }
+  100% {
+    box-shadow: 0 8px 25px rgba(11, 61, 94, 0.05), 0 0 0 0px rgba(249, 115, 22, 0);
+    border-color: rgba(249, 115, 22, 0.38);
+  }
+}
+
+@keyframes admin-card-pulse-rose {
+  0% {
+    box-shadow: 0 8px 25px rgba(11, 61, 94, 0.05), 0 0 0 0px rgba(244, 63, 94, 0.28);
+    border-color: rgba(244, 63, 94, 0.38);
+  }
+  55% {
+    box-shadow: 0 10px 28px rgba(244, 63, 94, 0.13), 0 0 0 9px rgba(244, 63, 94, 0);
+    border-color: rgba(244, 63, 94, 0.22);
+  }
+  100% {
+    box-shadow: 0 8px 25px rgba(11, 61, 94, 0.05), 0 0 0 0px rgba(244, 63, 94, 0);
+    border-color: rgba(244, 63, 94, 0.38);
+  }
+}
+
+.admin-metric-pulse-orange {
+  animation: admin-card-pulse-orange 3.6s cubic-bezier(0.4, 0, 0.2, 1) 0s infinite;
+}
+
+.admin-metric-pulse-rose {
+  animation: admin-card-pulse-rose 3.6s cubic-bezier(0.4, 0, 0.2, 1) 1.8s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-metric-pulse-orange,
+  .admin-metric-pulse-rose {
+    animation: none;
+  }
+}
+
+
 
 
 

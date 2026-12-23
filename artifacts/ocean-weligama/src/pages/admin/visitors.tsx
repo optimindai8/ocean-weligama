@@ -2,6 +2,8 @@ import { useState, useEffect, Fragment } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { AdminLayout } from "@/components/admin-layout";
+import { GuestCountriesTab } from "@/components/admin/GuestCountriesTab";
+import { RoomVisitorsTab } from "@/components/admin/RoomVisitorsTab";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -699,7 +701,7 @@ export default function AdminVisitors() {
   const { data: servicesList } = useListServices();
   const [period, setPeriod] = useState<ReportPeriod>("7d");
   const [chartView, setChartView] = useState<"all" | "visitors" | "views">("all");
-  const [activeTab, setActiveTab] = useState<"pages" | "visitors" | "sources" | "geo" | "devices">("pages");
+  const [activeTab, setActiveTab] = useState<"pages" | "visitors" | "rooms" | "sources" | "geo" | "devices">("pages");
   const [visitorSearch, setVisitorSearch] = useState("");
   const [visitorSortOrder, setVisitorSortOrder] = useState<"desc" | "asc">("desc");
   const [expandedPage, setExpandedPage] = useState<string | null>(null);
@@ -726,7 +728,11 @@ export default function AdminVisitors() {
     setIsManualRefreshing(true);
     const start = Date.now();
     try {
-      await refetch();
+      await Promise.all([
+        refetch(),
+        queryClient.invalidateQueries({ queryKey: ["admin-guest-countries"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-room-visitors"] }),
+      ]);
       const elapsed = Date.now() - start;
       const minSpinTime = 700; // tactile spin animation duration
       if (elapsed < minSpinTime) {
@@ -756,6 +762,8 @@ export default function AdminVisitors() {
         description: "All visitor statistics have been permanently cleared from database.",
       });
       queryClient.invalidateQueries({ queryKey: ["admin-visitors-analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-guest-countries"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-room-visitors"] });
     },
     onError: (err: any) => {
       toast({
@@ -1313,6 +1321,16 @@ export default function AdminVisitors() {
                 <span>Visitors</span>
               </button>
               <button
+                onClick={() => setActiveTab("rooms")}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === "rooms"
+                  ? "bg-[#0B3D5E] text-white shadow-sm"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                  }`}
+              >
+                <BedDouble className="w-3.5 h-3.5" />
+                <span>Rooms Visitors</span>
+              </button>
+              <button
                 onClick={() => setActiveTab("sources")}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === "sources"
                   ? "bg-[#0B3D5E] text-white shadow-sm"
@@ -1323,12 +1341,13 @@ export default function AdminVisitors() {
               </button>
               <button
                 onClick={() => setActiveTab("geo")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === "geo"
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === "geo"
                   ? "bg-[#0B3D5E] text-white shadow-sm"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
                   }`}
               >
-                Guest Origins
+                <Globe className="w-3.5 h-3.5" />
+                <span>Guest Countries</span>
               </button>
               <button
                 onClick={() => setActiveTab("devices")}
@@ -1790,56 +1809,11 @@ export default function AdminVisitors() {
             </div>
           )}
 
-          {/* TAB 3: Guest Origins (Countries) */}
-          {activeTab === "geo" && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-emerald-500" /> Geographic Guest Origins
-                </h3>
-                <span className="text-xs text-slate-400 font-medium">Accurate country resolution via CDN edge, timezone & browser locale</span>
-              </div>
-              {!data?.countries || data.countries.length === 0 ? (
-                <div className="py-8 text-center text-slate-400 text-sm">
-                  No country records found.
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                  {data.countries.map((row, i) => {
-                    const { name, flag, code } = getCountryDetails(row.label);
-                    const pct = summary.visitors > 0 ? Math.round((row.visitors / summary.visitors) * 100) : 0;
-                    return (
-                      <div
-                        key={i}
-                        className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-3 shadow-xs hover:border-[#F5A623]/40 transition-colors"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-700 flex items-center justify-center text-2xl shadow-xs border border-slate-200/60 dark:border-slate-600/50">
-                            {flag}
-                          </div>
-                          <div>
-                            <div className="font-bold text-sm text-[#0B3D5E] dark:text-white flex items-center gap-1.5">
-                              <span>{name}</span>
-                              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200/60 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold uppercase">
-                                {code}
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-slate-500 mt-0.5">{row.views} views recorded</div>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="font-serif font-black text-lg text-[#0B3D5E] dark:text-white">
-                            {row.visitors}
-                          </div>
-                          <div className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">{pct}%</div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+          {/* TAB 3: Guest Countries (5-Year Day-wise Analytics) */}
+          {activeTab === "geo" && <GuestCountriesTab />}
+
+          {/* TAB 3b: Rooms Visitors (Monthly & Yearly Room Analytics) */}
+          {activeTab === "rooms" && <RoomVisitorsTab />}
 
           {/* TAB 4: Devices & Tech */}
           {activeTab === "devices" && (

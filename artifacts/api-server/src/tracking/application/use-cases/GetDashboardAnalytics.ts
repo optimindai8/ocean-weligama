@@ -3,7 +3,7 @@ import type { DashboardAnalyticsDto } from '../dto/DashboardAnalyticsDto.js';
 import type { AnalyticsQuery } from '../ports/AnalyticsQuery.js';
 import type { Clock } from '../ports/Clock.js';
 
-const ONLINE_WINDOW_MS = 5 * 60 * 1000;
+const ONLINE_WINDOW_MS = 90 * 1000;
 const TOP_N = 10;
 const TOP_PAGES_LIMIT = 50;
 const VISITORS_LIMIT = 200;

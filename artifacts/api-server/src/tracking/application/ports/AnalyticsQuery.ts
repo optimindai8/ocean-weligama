@@ -67,6 +67,97 @@ export interface VisitorSessionRow {
   landingPage?: string;
 }
 
+export type CountryGranularity = "daily" | "weekly" | "monthly" | "yearly";
+
+export interface GuestCountryPeriodRow {
+  periodKey: string;
+  periodStart: string;
+  periodEnd: string;
+  country: string;
+  visitors: number;
+  sessions: number;
+  pageViews: number;
+  firstVisitAt: number;
+  lastVisitAt: number;
+}
+
+export interface GuestCountryTotalsRow {
+  totalVisitors: number;
+  totalSessions: number;
+  totalPageViews: number;
+  uniqueCountries: number;
+  topCountry: string | null;
+  topCountryVisitors: number;
+}
+
+export interface CountrySummaryOption {
+  country: string;
+  visitors: number;
+  sessions: number;
+  pageViews: number;
+  lastVisitAt: number;
+}
+
+export interface YearlyCountryOverviewRow {
+  year: number;
+  visitors: number;
+  countriesCount: number;
+  pageViews: number;
+}
+
+export interface GuestCountriesQueryParams {
+  granularity: CountryGranularity;
+  range: TimeRange;
+  fiveYearRange: TimeRange;
+  utcOffsetMinutes: number;
+  country?: string | null;
+}
+
+export interface GuestCountriesQueryResult {
+  rows: GuestCountryPeriodRow[];
+  totals: GuestCountryTotalsRow;
+  yearlyOverview: YearlyCountryOverviewRow[];
+  availableCountries: CountrySummaryOption[];
+}
+
+export interface RoomVisitorRow {
+  roomKey: string;
+  slug: string;
+  roomName: string;
+  visitors: number;
+  views: number;
+  sessions: number;
+  avgDurationSeconds: number;
+  lastVisitedAt: number | null;
+}
+
+export interface RoomVisitorsTotalsRow {
+  totalVisitors: number;
+  totalViews: number;
+  viewedRoomsCount: number;
+  totalRoomsCount: number;
+  topRoomName: string | null;
+  topRoomVisitors: number;
+}
+
+export interface RoomVisitorsYearlyOverviewRow {
+  year: number;
+  visitors: number;
+  views: number;
+}
+
+export interface RoomVisitorsQueryParams {
+  range: TimeRange;
+  fiveYearRange: TimeRange;
+  utcOffsetMinutes: number;
+}
+
+export interface RoomVisitorsQueryResult {
+  rows: RoomVisitorRow[];
+  totals: RoomVisitorsTotalsRow;
+  yearlyOverview: RoomVisitorsYearlyOverviewRow[];
+}
+
 export interface AnalyticsQuery {
   summary(range: TimeRange): Promise<SummaryRow>;
   daily(range: TimeRange, utcOffsetMinutes: number): Promise<DailyRow[]>;
@@ -76,4 +167,8 @@ export interface AnalyticsQuery {
   visitors(range: TimeRange, limit: number): Promise<VisitorSessionRow[]>;
   /** Distinct visitors with any activity at or after `since`. */
   activeVisitorsSince(since: Date): Promise<number>;
+  /** 5-year Guest Countries analytics grouped day-wise, weekly, monthly, or yearly. */
+  guestCountries(params: GuestCountriesQueryParams): Promise<GuestCountriesQueryResult>;
+  /** Monthly and yearly Room Visitors analytics across the last 5 years. */
+  roomVisitors(params: RoomVisitorsQueryParams): Promise<RoomVisitorsQueryResult>;
 }

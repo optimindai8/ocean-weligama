@@ -115,7 +115,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#f8fafc]">
+    <div className="min-h-screen flex bg-[#FAFBFD] relative">
       {/* Executive Sidebar */}
       <aside 
         className="w-64 text-white flex flex-col fixed left-0 top-0 h-full z-40 border-r border-white/10 shadow-[8px_0_30px_rgba(7,30,46,0.35)]"
@@ -246,9 +246,28 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Main content */}
-      <main className="flex-1 ml-64 min-h-screen">
-        {children}
+      {/* Main content with transparent coastal sunset backdrop */}
+      <main className="flex-1 ml-64 min-h-screen relative isolate">
+        {/* Fixed Full-Bleed Transparent Sunset Background Layer */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-y-0 right-0 left-64 z-0 pointer-events-none overflow-hidden select-none"
+        >
+          <img
+            src="/images/admin-sunset-bg.jpg"
+            alt=""
+            loading="eager"
+            decoding="async"
+            className="w-full h-full object-cover object-center opacity-[0.30] saturate-[1.12] contrast-[1.02]"
+          />
+          {/* Calibrated readability veil: preserves sunset warmth while keeping all headings, tables & charts razor-sharp */}
+          <div className="absolute inset-0 bg-gradient-to-b from-white/65 via-white/42 to-[#FFF9F2]/52 dark:from-slate-950/85 dark:via-slate-950/78 dark:to-slate-900/82" />
+        </div>
+
+        {/* Foreground Admin Pages */}
+        <div className="relative z-10 min-h-screen">
+          {children}
+        </div>
       </main>
     </div>
   );

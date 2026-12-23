@@ -10,7 +10,7 @@ import {
   bookings,
   bookingRooms,
 } from "@workspace/db";
-import { eq, and, isNull, gte, lte, lt, gt, sql, inArray } from "drizzle-orm";
+import { eq, and, or, isNull, gte, lte, lt, gt, sql, inArray } from "drizzle-orm";
 import { getActiveGlobalRateAdjustment, calculateAdjustedPrice } from "../lib/rateAdjustments";
 
 const router = Router();
@@ -93,12 +93,20 @@ router.get("/v1/rooms", async (req, res) => {
       const blockedDates = await db
         .select({ roomId: availability.roomId })
         .from(availability)
+        .leftJoin(bookings, eq(availability.bookingId, bookings.id))
         .where(
           and(
             inArray(availability.roomId, roomIdsArray),
             eq(availability.isBlocked, true),
             gte(availability.date, checkIn),
-            lt(availability.date, checkOut)
+            lt(availability.date, checkOut),
+            or(
+              isNull(availability.bookingId),
+              and(
+                isNull(bookings.deletedAt),
+                sql`${bookings.status} NOT IN ('cancelled', 'no_show')`
+              )
+            )
           )
         );
 
@@ -110,6 +118,7 @@ router.get("/v1/rooms", async (req, res) => {
           and(
             inArray(bookingRooms.roomId, roomIdsArray),
             isNull(bookings.deletedAt),
+            sql`${bookings.status} NOT IN ('cancelled', 'no_show')`,
             lt(bookings.checkIn, checkOut),
             gt(bookings.checkOut, checkIn)
           )
@@ -241,13 +250,27 @@ router.get("/v1/rooms/:slug/availability", async (req, res) => {
       return;
     }
 
-    const conditions = [eq(availability.roomId, room.id)];
+    const conditions = [
+      eq(availability.roomId, room.id),
+      or(
+        isNull(availability.bookingId),
+        and(
+          isNull(bookings.deletedAt),
+          sql`${bookings.status} NOT IN ('cancelled', 'no_show')`
+        )
+      ),
+    ];
     if (from) conditions.push(gte(availability.date, from));
     if (to) conditions.push(lte(availability.date, to));
 
     const avail = await db
-      .select()
+      .select({
+        date: availability.date,
+        isBlocked: availability.isBlocked,
+        blockReason: availability.blockReason,
+      })
       .from(availability)
+      .leftJoin(bookings, eq(availability.bookingId, bookings.id))
       .where(and(...conditions));
 
     res.json(

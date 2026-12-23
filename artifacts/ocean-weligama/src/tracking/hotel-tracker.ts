@@ -30,7 +30,12 @@ const IANA_MAP: Record<string, string> = {
 function isAdminPath(p: string | null | undefined): boolean {
   if (!p) return false;
   const norm = p.toLowerCase();
-  return norm.startsWith('/ow-admin') || norm.startsWith('/admin') || norm.startsWith('/manage');
+  return (
+    norm.startsWith('/ow-admin') ||
+    norm.startsWith('/admin') ||
+    norm.includes('/admin/') ||
+    norm.startsWith('/manage')
+  );
 }
 
 function getStore(kind: 'localStorage' | 'sessionStorage'): Storage | null {
@@ -156,6 +161,7 @@ function detectClientCountry(): string {
 let clientPublicIp: string | null = null;
 let clientCountry: string | null = null;
 let running = false;
+let historyPatched = false;
 let session: { id: string; vid: string; ret: boolean; ref: string; us: string; uc: string; t: number } | null = null;
 let currentPath = '';
 let visibleSince: number | null = null;
@@ -242,8 +248,8 @@ function loadSession(): { id: string; vid: string; ret: boolean; ref: string; us
   return s;
 }
 
-function send(payload: Record<string, any>): void {
-  if (!running || isAdminPath(payload.path)) return;
+function sendRaw(payload: Record<string, any>): void {
+  if (isAdminPath(payload.path)) return;
   const body = JSON.stringify(payload);
   const endpoint = '/api/v1/collect';
   try {
@@ -258,6 +264,11 @@ function send(payload: Record<string, any>): void {
       credentials: 'omit',
     }).catch(() => {});
   } catch {}
+}
+
+function send(payload: Record<string, any>): void {
+  if (!running || isAdminPath(payload.path)) return;
+  sendRaw(payload);
 }
 
 function base(type: string): Record<string, any> {
@@ -323,28 +334,95 @@ function flushEngagement(): void {
   send(p);
 }
 
+function sendSessionLeave(pathOverride?: string): void {
+  const leavePath = pathOverride || currentPath || '/';
+  if (isAdminPath(leavePath)) return;
+  const raw = read(tab, SESSION_KEY);
+  let activeSession = session;
+  if (!activeSession && raw) {
+    try {
+      activeSession = JSON.parse(raw);
+    } catch {}
+  }
+  if (!activeSession || !UUID_REGEX.test(activeSession.id) || !UUID_REGEX.test(activeSession.vid)) {
+    return;
+  }
+  const p: Record<string, any> = {
+    type: 'event',
+    name: 'session_leave',
+    visitorId: activeSession.vid,
+    sessionId: activeSession.id,
+    path: leavePath,
+    returning: activeSession.ret,
+    country: detectClientCountry(),
+  };
+  const resolvedIp = clientPublicIp || read(tab, 'hv_public_ip');
+  if (resolvedIp) p.ip = resolvedIp;
+  sendRaw(p);
+}
+
+function sendSessionPing(): void {
+  if (!running || isAdminPath(currentPath) || isAdminPath(location.pathname)) return;
+  const p = base('event');
+  p.name = 'session_ping';
+  send(p);
+}
+
 function onVisibility(): void {
+  if (isAdminPath(location.pathname)) {
+    visibleSince = null;
+    return;
+  }
   if (document.visibilityState === 'hidden') {
     flushEngagement();
+    sendSessionLeave(currentPath);
     visibleSince = null;
   } else if (visibleSince === null) {
     visibleSince = Date.now();
+    sendSessionPing();
   }
 }
 
+function onPageHide(): void {
+  if (!isAdminPath(currentPath)) {
+    flushEngagement();
+    sendSessionLeave(currentPath);
+  }
+  visibleSince = null;
+}
+
 function onNavigate(): void {
-  if (location.pathname === currentPath) return;
-  flushEngagement();
-  currentPath = location.pathname;
-  if (isAdminPath(currentPath)) return;
+  const nextPath = location.pathname;
+  if (nextPath === currentPath) return;
+
+  const prevPath = currentPath;
+  if (running && prevPath && !isAdminPath(prevPath)) {
+    flushEngagement();
+  }
+
+  currentPath = nextPath;
+
+  if (isAdminPath(nextPath)) {
+    // Visitor entered the admin panel: immediately mark previous public session as no longer live
+    if (prevPath && !isAdminPath(prevPath)) {
+      sendSessionLeave(prevPath);
+    }
+    visibleSince = null;
+    return;
+  }
+
   if (!running && !isExcluded()) {
     start();
     return;
   }
+
+  visibleSince = document.visibilityState === 'hidden' ? null : Date.now();
   sendPageview();
 }
 
 function patchHistory(): void {
+  if (historyPatched) return;
+  historyPatched = true;
   (['pushState', 'replaceState'] as const).forEach((method) => {
     const original = history[method];
     history[method] = function (this: any, ...args: any[]) {
@@ -392,25 +470,43 @@ function start(): void {
 
   sendPageview();
   document.addEventListener('visibilitychange', onVisibility);
-  window.addEventListener('pagehide', flushEngagement);
+  window.addEventListener('pagehide', onPageHide);
   window.addEventListener('pageshow', (e) => {
-    if (e.persisted && visibleSince === null) visibleSince = Date.now();
+    if (e.persisted && !isAdminPath(location.pathname) && visibleSince === null) {
+      visibleSince = Date.now();
+      sendSessionPing();
+    }
   });
   document.addEventListener('click', onClick, true);
   patchHistory();
 
-  // Flush engagement every 40s
+  // Keep live presence accurate every 25s while actively viewing the public website
   setInterval(() => {
-    if (running && document.visibilityState === 'visible' && !isAdminPath(location.pathname)) {
-      flushEngagement();
+    if (running && document.visibilityState === 'visible' && !isAdminPath(location.pathname) && !isAdminPath(currentPath)) {
+      const ms = takeSegment();
+      if (ms >= 1000) {
+        const p = base('engagement');
+        p.durationMs = ms;
+        send(p);
+      } else {
+        sendSessionPing();
+      }
     }
-  }, 40000);
+  }, 25000);
 }
 
 export function initHotelTracker(): void {
   if (typeof window === 'undefined') return;
 
   initGeolocation();
+  patchHistory();
+
+  // If landing directly on an admin route, immediately end any stale public session in this tab
+  if (isAdminPath(location.pathname)) {
+    currentPath = location.pathname;
+    sendSessionLeave('/');
+    remove(tab, SESSION_KEY);
+  }
 
   window.hotelTracker = {
     track,
@@ -420,7 +516,7 @@ export function initHotelTracker(): void {
     },
   };
 
-  // Start if consent already granted or choice made
+  // Start if consent already granted or choice made (never starts on admin routes)
   if (read(local, CONSENT_KEY) !== null || read(local, 'ocean_air_cookie_consent') === 'accepted') {
     start();
   }

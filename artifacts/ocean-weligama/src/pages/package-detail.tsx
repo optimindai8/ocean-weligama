@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Check, Compass, Waves, ShieldCheck, Star, Calend
 import { motion, useInView } from "framer-motion";
 import { SEO } from "@/seo/SEO";
 import { StructuredData } from "@/seo/StructuredData";
+import { handleBookingLinkClick } from "@/lib/openBookingTab";
 
 const getExperienceIcon = (slugOrName: string) => {
   const s = slugOrName.toLowerCase();
@@ -771,15 +772,19 @@ export default function PackageDetailPage() {
                       }}
                       className="w-full"
                     >
-                      <Link
+                      <a
                         href={`/book?service=${service.slug}`}
+                        target="_blank"
+                        rel="opener"
                         className="block w-full"
-                        onClick={() => {
-                          if (service?.id) {
-                            localStorage.setItem('booking_serviceIds', JSON.stringify([service.id]));
-                            localStorage.setItem('booking_stepId', JSON.stringify("dates"));
-                          }
-                        }}
+                        onClick={(e) =>
+                          handleBookingLinkClick(e, `/book?service=${service.slug}`, () => {
+                            if (service?.id) {
+                              localStorage.setItem('booking_serviceIds', JSON.stringify([service.id]));
+                              localStorage.setItem('booking_stepId', JSON.stringify("dates"));
+                            }
+                          })
+                        }
                       >
                         <button
                           className="group w-full h-14 rounded-2xl bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#F59E0B] text-[#0B3D5E] font-black text-xs uppercase tracking-widest shadow-[0_8px_25px_rgba(251,191,36,0.38)] hover:shadow-[0_12px_32px_rgba(251,191,36,0.55)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2.5 border border-[#F59E0B]/30 cursor-pointer select-none"
@@ -789,7 +794,7 @@ export default function PackageDetailPage() {
                           <span>Reserve Now</span>
                           <ArrowRight className="w-4 h-4 text-[#0B3D5E] group-hover:translate-x-1 transition-transform" />
                         </button>
-                      </Link>
+                      </a>
                     </motion.div>
                   )}
 

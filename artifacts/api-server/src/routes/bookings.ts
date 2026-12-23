@@ -12,7 +12,7 @@ import {
   roomPackagePrices,
   globalRateAdjustments,
 } from "@workspace/db";
-import { eq, and, gte, lte, lt, gt, isNull, inArray } from "drizzle-orm";
+import { eq, and, or, gte, lte, lt, gt, isNull, inArray, sql } from "drizzle-orm";
 
 const router = Router();
 
@@ -74,28 +74,37 @@ router.post("/v1/bookings/check", async (req, res) => {
       return;
     }
 
-    // Check availability
+    // Check availability (ignoring stale blocks from deleted/cancelled bookings)
     const blockedDates = await db
-      .select()
+      .select({ id: availability.id, roomId: availability.roomId, date: availability.date })
       .from(availability)
+      .leftJoin(bookings, eq(availability.bookingId, bookings.id))
       .where(
         and(
           inArray(availability.roomId, roomIdsArray),
           eq(availability.isBlocked, true),
           gte(availability.date, checkIn),
-          lt(availability.date, checkOut)
+          lt(availability.date, checkOut),
+          or(
+            isNull(availability.bookingId),
+            and(
+              isNull(bookings.deletedAt),
+              sql`${bookings.status} NOT IN ('cancelled', 'no_show')`
+            )
+          )
         )
       );
 
-    // Also check existing confirmed bookings
+    // Also check existing active bookings
     const conflictingBookings = await db
-      .select()
+      .select({ id: bookings.id, roomId: bookingRooms.roomId })
       .from(bookings)
       .innerJoin(bookingRooms, eq(bookings.id, bookingRooms.bookingId))
       .where(
         and(
           inArray(bookingRooms.roomId, roomIdsArray),
           isNull(bookings.deletedAt),
+          sql`${bookings.status} NOT IN ('cancelled', 'no_show')`,
           lt(bookings.checkIn, checkOut),
           gt(bookings.checkOut, checkIn)
         )
@@ -160,37 +169,49 @@ router.post("/v1/bookings/check", async (req, res) => {
         .from(roomPackagePrices)
         .where(inArray(roomPackagePrices.roomId, roomIdsArray));
 
+      const matrixSubtractedRooms = new Set<string>();
       for (const sId of serviceIds) {
         const service = addons.find((s) => s.id === sId);
         if (service) {
           // Check for matrix price (for the primary room)
           const matrixPrice = matrixPrices.find(m => m.packageId === sId && m.roomId === roomIdsArray[0]);
-          // Note: The matrix price is an inclusive daily price (Room + Package). 
-          // So the package addon price is (Matrix Daily Price - Room Base Price).
+          const rawMatrixVal = matrixPrice ? parseFloat(matrixPrice.dailyPrice) : 0;
           let price = parseFloat(service.basePrice);
           const isPackage = service.type === "main" || (service.category || "").toLowerCase().includes("package");
           const entityType = isPackage ? "package" : "experience";
 
-          if (matrixPrice && service.type === "main") {
-            if (isMatrixBooking) {
-              let mPrice = parseFloat(matrixPrice.dailyPrice);
-              mPrice = applyRateAdjustment(mPrice, "package", applicableAdjustment);
-              price = mPrice;
-              const roomBase = parseFloat(selectedRooms[0].basePricePerNight);
-              totalRoomRate -= applyRateAdjustment(roomBase, "room", applicableAdjustment);
-              roomSubtotal = totalRoomRate * nights;
+          if (service.type === "main") {
+            if (matrixPrice && rawMatrixVal > 0) {
+              if (isMatrixBooking) {
+                let mPrice = rawMatrixVal;
+                mPrice = applyRateAdjustment(mPrice, "package", applicableAdjustment);
+                price = mPrice;
+                if (!matrixSubtractedRooms.has(roomIdsArray[0])) {
+                  matrixSubtractedRooms.add(roomIdsArray[0]);
+                  const roomBase = parseFloat(selectedRooms[0].basePricePerNight);
+                  totalRoomRate = Math.max(0, totalRoomRate - applyRateAdjustment(roomBase, "room", applicableAdjustment));
+                  roomSubtotal = totalRoomRate * nights;
+                }
+              } else {
+                const roomBase = parseFloat(selectedRooms[0].basePricePerNight);
+                price = rawMatrixVal - roomBase;
+                if (price < 0) price = 0;
+                price = applyRateAdjustment(price, "package", applicableAdjustment);
+              }
             } else {
-              const roomBase = parseFloat(selectedRooms[0].basePricePerNight);
-              price = parseFloat(matrixPrice.dailyPrice) - roomBase;
-              if (price < 0) price = 0;
-              price = applyRateAdjustment(price, "package", applicableAdjustment);
+              // Matrix price not yet configured (0): do not add standalone basePrice
+              price = 0;
             }
           } else {
             price = applyRateAdjustment(price, entityType, applicableAdjustment);
           }
           let qty = 1;
-          if (matrixPrice && service.type === "main") {
-            qty = nights / 7;
+          if (matrixPrice && rawMatrixVal > 0 && service.type === "main") {
+            const pkgCount =
+              serviceQuantities && typeof serviceQuantities[sId] === "number" && serviceQuantities[sId] > 0
+                ? serviceQuantities[sId]
+                : 1;
+            qty = (nights / 7) * pkgCount;
           } else if (serviceQuantities && typeof serviceQuantities[sId] === "number") {
             qty = serviceQuantities[sId];
           } else if (service.unit === "per_person") {
@@ -347,35 +368,49 @@ router.post("/v1/bookings", async (req, res) => {
 
       const { serviceCustomizations = {} } = req.body;
 
+      const matrixSubtractedRoomsCreate = new Set<string>();
       for (const sId of serviceIds) {
         const service = addons.find((s) => s.id === sId);
         if (service) {
           // Check for matrix price
           const matrixPrice = matrixPrices.find(m => m.packageId === sId && m.roomId === roomIdsArray[0]);
+          const rawMatrixVal = matrixPrice ? parseFloat(matrixPrice.dailyPrice) : 0;
           let price = parseFloat(service.basePrice);
           const isPackage = service.type === "main" || (service.category || "").toLowerCase().includes("package");
           const entityType = isPackage ? "package" : "experience";
 
-          if (matrixPrice && service.type === "main") {
-            if (isMatrixBooking) {
-              let mPrice = parseFloat(matrixPrice.dailyPrice);
-              mPrice = applyRateAdjustment(mPrice, "package", applicableAdjustment);
-              price = mPrice;
-              const roomBase = parseFloat(selectedRooms[0].basePricePerNight);
-              totalRoomRate -= applyRateAdjustment(roomBase, "room", applicableAdjustment);
-              roomSubtotal = totalRoomRate * nights;
+          if (service.type === "main") {
+            if (matrixPrice && rawMatrixVal > 0) {
+              if (isMatrixBooking) {
+                let mPrice = rawMatrixVal;
+                mPrice = applyRateAdjustment(mPrice, "package", applicableAdjustment);
+                price = mPrice;
+                if (!matrixSubtractedRoomsCreate.has(roomIdsArray[0])) {
+                  matrixSubtractedRoomsCreate.add(roomIdsArray[0]);
+                  const roomBase = parseFloat(selectedRooms[0].basePricePerNight);
+                  totalRoomRate = Math.max(0, totalRoomRate - applyRateAdjustment(roomBase, "room", applicableAdjustment));
+                  roomSubtotal = totalRoomRate * nights;
+                }
+              } else {
+                const roomBase = parseFloat(selectedRooms[0].basePricePerNight);
+                price = rawMatrixVal - roomBase;
+                if (price < 0) price = 0;
+                price = applyRateAdjustment(price, "package", applicableAdjustment);
+              }
             } else {
-              const roomBase = parseFloat(selectedRooms[0].basePricePerNight);
-              price = parseFloat(matrixPrice.dailyPrice) - roomBase;
-              if (price < 0) price = 0;
-              price = applyRateAdjustment(price, "package", applicableAdjustment);
+              // Matrix price not yet configured (0): do not add standalone basePrice
+              price = 0;
             }
           } else {
             price = applyRateAdjustment(price, entityType, applicableAdjustment);
           }
           let qty = 1;
-          if (matrixPrice && service.type === "main") {
-            qty = nights / 7;
+          if (matrixPrice && rawMatrixVal > 0 && service.type === "main") {
+            const pkgCount =
+              serviceQuantities && typeof serviceQuantities[sId] === "number" && serviceQuantities[sId] > 0
+                ? serviceQuantities[sId]
+                : 1;
+            qty = (nights / 7) * pkgCount;
           } else if (serviceQuantities && typeof serviceQuantities[sId] === "number") {
             qty = serviceQuantities[sId];
           } else if (service.unit === "per_person") {

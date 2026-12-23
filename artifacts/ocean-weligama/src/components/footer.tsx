@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { TransparentLogo } from "./transparent-logo";
+import { handleBookingLinkClick } from "@/lib/openBookingTab";
 import { MapPin, Phone, Mail, X, Copy, Check, ExternalLink } from "lucide-react";
 
 function trackEmailInquiry() {
@@ -175,7 +176,17 @@ export function Footer() {
               <h4 className="text-base font-bold text-white tracking-wide mb-5">Quick Links</h4>
               <ul className="flex flex-col gap-3 text-xs sm:text-sm text-white/75">
                 <li><Link href="/faq" className="hover:text-[#FBBF24] transition-colors">FAQs</Link></li>
-                <li><Link href="/book" className="hover:text-[#FBBF24] transition-colors">Booking</Link></li>
+                <li>
+                  <a
+                    href="/book?new=1"
+                    target="_blank"
+                    rel="opener"
+                    onClick={(e) => handleBookingLinkClick(e, "/book?new=1")}
+                    className="hover:text-[#FBBF24] transition-colors"
+                  >
+                    Booking
+                  </a>
+                </li>
                 <li><Link href="/gallery" className="hover:text-[#FBBF24] transition-colors">Photo Gallery</Link></li>
                 <li><Link href="/cancellation-policy" className="hover:text-[#FBBF24] transition-colors">Privacy Policy</Link></li>
                 <li><Link href="/cancellation-policy" className="hover:text-[#FBBF24] transition-colors">Terms &amp; Conditions</Link></li>
@@ -190,7 +201,17 @@ export function Footer() {
                 <li><Link href="/packages" className="hover:text-[#FBBF24] transition-colors">Ocean &amp; Whale Safari</Link></li>
                 <li><Link href="/packages" className="hover:text-[#FBBF24] transition-colors">Private Yoga &amp; Wellness</Link></li>
                 <li><Link href="/packages" className="hover:text-[#FBBF24] transition-colors">Scooter &amp; Board Rental</Link></li>
-                <li><Link href="/book" className="hover:text-[#FBBF24] transition-colors">Airport Transfers</Link></li>
+                <li>
+                  <a
+                    href="/book?new=1"
+                    target="_blank"
+                    rel="opener"
+                    onClick={(e) => handleBookingLinkClick(e, "/book?new=1")}
+                    className="hover:text-[#FBBF24] transition-colors"
+                  >
+                    Airport Transfers
+                  </a>
+                </li>
                 <li><Link href="/contact" className="hover:text-[#FBBF24] transition-colors">Weligama Bay Tours</Link></li>
               </ul>
             </div>

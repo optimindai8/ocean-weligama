@@ -11,6 +11,8 @@ import { RegexBotDetector } from "./infrastructure/services/RegexBotDetector.js"
 import { SystemClock } from "./infrastructure/services/SystemClock.js";
 import { RecordTrackingEvent } from "./application/use-cases/RecordTrackingEvent.js";
 import { GetDashboardAnalytics } from "./application/use-cases/GetDashboardAnalytics.js";
+import { GetGuestCountriesAnalytics } from "./application/use-cases/GetGuestCountriesAnalytics.js";
+import { GetRoomVisitorsAnalytics } from "./application/use-cases/GetRoomVisitorsAnalytics.js";
 import { PurgeExpiredEvents } from "./application/use-cases/PurgeExpiredEvents.js";
 import type { EventRepository } from "./application/ports/EventRepository.js";
 import type { AnalyticsQuery } from "./application/ports/AnalyticsQuery.js";
@@ -18,6 +20,8 @@ import type { AnalyticsQuery } from "./application/ports/AnalyticsQuery.js";
 export interface TrackingContainer {
   recordTrackingEvent: RecordTrackingEvent;
   getDashboardAnalytics: GetDashboardAnalytics;
+  getGuestCountriesAnalytics: GetGuestCountriesAnalytics;
+  getRoomVisitorsAnalytics: GetRoomVisitorsAnalytics;
   purgeExpiredEvents: PurgeExpiredEvents;
   resetAllEvents: () => Promise<void>;
   close: () => void;
@@ -66,10 +70,22 @@ export function getTrackingContainer(): TrackingContainer {
     utcOffsetMinutes,
   });
 
+  const getGuestCountriesAnalytics = new GetGuestCountriesAnalytics({
+    query,
+    clock,
+    utcOffsetMinutes,
+  });
+
+  const getRoomVisitorsAnalytics = new GetRoomVisitorsAnalytics({
+    query,
+    clock,
+    utcOffsetMinutes,
+  });
+
   const purgeExpiredEvents = new PurgeExpiredEvents({
     events,
     clock,
-    retentionDays: 395,
+    retentionDays: 1830,
   });
 
   const resetAllEvents = async () => {
@@ -79,6 +95,8 @@ export function getTrackingContainer(): TrackingContainer {
   instance = {
     recordTrackingEvent,
     getDashboardAnalytics,
+    getGuestCountriesAnalytics,
+    getRoomVisitorsAnalytics,
     purgeExpiredEvents,
     resetAllEvents,
     close: closeFn,

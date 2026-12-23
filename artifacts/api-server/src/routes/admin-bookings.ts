@@ -4,6 +4,7 @@ import {
   bookings,
   bookingServices,
   bookingRooms,
+  availability,
   rooms,
   services,
   roomTranslations,
@@ -180,6 +181,13 @@ router.patch("/v1/admin/bookings/:id", requireAdmin, async (req, res) => {
       return;
     }
 
+    if (status === "cancelled" || status === "no_show") {
+      await db
+        .update(availability)
+        .set({ isBlocked: false })
+        .where(eq(availability.bookingId, id));
+    }
+
     res.json({ ...updated, services: [] });
   } catch (err) {
     req.log.error(err);
@@ -195,6 +203,11 @@ router.delete("/v1/admin/bookings/:id", requireAdmin, async (req, res) => {
       .update(bookings)
       .set({ deletedAt: new Date() })
       .where(eq(bookings.id, id));
+
+    await db
+      .update(availability)
+      .set({ isBlocked: false })
+      .where(eq(availability.bookingId, id));
 
     res.json({ ok: true });
   } catch (err) {

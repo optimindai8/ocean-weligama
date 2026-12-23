@@ -5,6 +5,7 @@ import { useLanguage } from "@/components/LanguageContext";
 import { ArrowRight, CheckCircle2, Star, Waves, Flame, Leaf, ChevronDown, ChevronUp } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
+import { openBookingTab } from "@/lib/openBookingTab";
 
 const EXCLUDED_PACKAGES = [
   "Moderate Surf / Guiding",
@@ -318,6 +319,15 @@ function MatrixTableInner({
                                   e.stopPropagation();
                                   localStorage.setItem('booking_roomIds', JSON.stringify([room.id]));
                                   localStorage.setItem('booking_serviceIds', JSON.stringify([pkg.id]));
+                                  localStorage.setItem(
+                                    'booking_roomPackageCounts',
+                                    JSON.stringify({ [`${room.id}::${pkg.id}`]: 1 }),
+                                  );
+                                  localStorage.setItem(
+                                    'booking_serviceQuantities',
+                                    JSON.stringify({ [pkg.id]: 1 }),
+                                  );
+                                  localStorage.setItem('booking_guestCount', JSON.stringify(1));
                                   localStorage.setItem('booking_stepId', JSON.stringify("dates"));
                                   localStorage.setItem('booking_matrixPrice', JSON.stringify({
                                     roomId: room.id,
@@ -328,10 +338,9 @@ function MatrixTableInner({
                                   }));
                                   localStorage.removeItem('booking_dateRange');
                                   localStorage.removeItem('booking_priceData');
-                                  localStorage.removeItem('booking_guestCount');
-                                  localStorage.removeItem('booking_serviceQuantities');
                                   localStorage.removeItem('booking_highlightCustom');
-                                  setLocation('/book');
+                                  localStorage.removeItem('booking_travellerAssignments');
+                                  openBookingTab('/book');
                                 }}
                                 className={`
                                   group/btn relative overflow-hidden

@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useListRooms, ListRoomsType } from "@workspace/api-client-react";
 import { Footer } from "@/components/footer";
+import { openBookingTab } from "@/lib/openBookingTab";
 import { OptimizedHeroVideo } from "@/components/OptimizedHeroVideo";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -767,7 +768,7 @@ function RoomCard({ room, idx }: { room: any; idx: number }) {
     } catch (err) {
       console.warn("Could not save booking state to localStorage", err);
     }
-    setLocation(`/book?room=${room.id}&step=dates`);
+    openBookingTab(`/book?room=${room.id}&step=dates`);
   };
 
   const handleSeeMore = (e: React.MouseEvent) => {
@@ -795,7 +796,10 @@ function RoomCard({ room, idx }: { room: any; idx: number }) {
         onClick={handleCardClick}
         className="h-full block cursor-pointer"
       >
-        <div className="relative h-[490px] sm:h-[520px] rounded-[2.2rem] sm:rounded-[2.6rem] overflow-hidden shadow-[0_12px_35px_rgba(11,61,94,0.08)] hover:shadow-[0_24px_55px_rgba(251,191,36,0.22)] border border-slate-200/80 hover:border-[#FBBF24]/70 transition-all duration-500 bg-slate-900 flex flex-col justify-between">
+        <div className="relative p-[2px] rounded-[2.3rem] sm:rounded-[2.7rem] bg-gradient-to-br from-[#FBBF24]/60 via-[#4BBCCC]/45 to-[#0B3D5E]/65 group-hover:from-[#FBBF24] group-hover:via-[#FDE68A] group-hover:to-[#4BBCCC] shadow-[0_14px_38px_rgba(11,61,94,0.14)] group-hover:shadow-[0_26px_60px_rgba(11,61,94,0.24),0_0_28px_rgba(251,191,36,0.24)] transition-all duration-500">
+        <div className="relative h-[490px] sm:h-[520px] rounded-[calc(2.3rem-2px)] sm:rounded-[calc(2.7rem-2px)] overflow-hidden bg-slate-900 flex flex-col justify-between">
+          {/* Fine Inner Architectural Frame */}
+          <div className="pointer-events-none absolute inset-[10px] rounded-[1.8rem] sm:rounded-[2.15rem] border border-white/20 group-hover:border-[#FBBF24]/45 transition-colors duration-500 z-20" />
           {/* Main Photo with Smooth Pop-Up Animation */}
           <div className="absolute inset-0 overflow-hidden bg-slate-950">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -1004,6 +1008,7 @@ function RoomCard({ room, idx }: { room: any; idx: number }) {
 
           {/* Subtle bottom golden highlight line on hover */}
           <div className="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#FBBF24] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        </div>
         </div>
       </div>
     </motion.div>
