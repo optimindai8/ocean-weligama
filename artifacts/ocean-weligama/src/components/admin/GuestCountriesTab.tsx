@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SmoothDropdown, type SmoothDropdownOption } from "./SmoothDropdown";
+import { getAdminToken } from "@/lib/adminSession";
 import {
   Globe,
   Calendar,
@@ -250,7 +251,7 @@ async function fetchGuestCountries(params: {
   fromDate: string;
   toDate: string;
 }): Promise<GuestCountriesAnalyticsDto> {
-  const token = localStorage.getItem("ow-admin-token");
+  const token = getAdminToken();
   const qs = new URLSearchParams();
   qs.set("granularity", params.granularity);
   if (params.year !== "all") qs.set("year", String(params.year));

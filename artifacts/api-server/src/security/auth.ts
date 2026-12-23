@@ -1,23 +1,63 @@
+import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import type { Request, Response, NextFunction } from "express";
 
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || "ocean-weligama-super-secure-jwt-secret-2025!";
+// Strict absolute admin session lifetime (default 8 hours — never carries over to the next day)
+const ADMIN_SESSION_TTL = (process.env.ADMIN_SESSION_TTL || "8h") as jwt.SignOptions["expiresIn"];
+
+// In-memory revocation registry for explicitly signed-out JWT IDs (jti -> expMs)
+const revokedTokenIds = new Map<string, number>();
+
+function pruneRevokedTokens(): void {
+  const now = Date.now();
+  for (const [jti, expMs] of revokedTokenIds.entries()) {
+    if (expMs <= now) {
+      revokedTokenIds.delete(jti);
+    }
+  }
+}
 
 export interface AdminPayload {
   id: string;
   email: string;
   role: string;
+  jti?: string;
   iat?: number;
   exp?: number;
 }
 
 export function signToken(payload: { id: string; email: string; role: string }): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: "24h", algorithm: "HS256" });
+  const jti = crypto.randomUUID();
+  return jwt.sign({ ...payload, jti }, JWT_SECRET, {
+    expiresIn: ADMIN_SESSION_TTL,
+    algorithm: "HS256",
+  });
 }
 
 export function verifyToken(token: string): AdminPayload {
-  return jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as AdminPayload;
+  const payload = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as AdminPayload;
+  if (payload.jti) {
+    pruneRevokedTokens();
+    if (revokedTokenIds.has(payload.jti)) {
+      throw new Error("Token has been revoked");
+    }
+  }
+  return payload;
+}
+
+export function revokeToken(token: string): void {
+  try {
+    const payload = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as AdminPayload;
+    if (payload.jti) {
+      pruneRevokedTokens();
+      const expMs = payload.exp ? payload.exp * 1000 : Date.now() + 8 * 60 * 60 * 1000;
+      revokedTokenIds.set(payload.jti, expMs);
+    }
+  } catch {
+    // Already expired or invalid — nothing to revoke
+  }
 }
 
 export async function hashPassword(password: string): Promise<string> {

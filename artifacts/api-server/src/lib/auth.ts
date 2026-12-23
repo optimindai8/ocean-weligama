@@ -1,6 +1,7 @@
 export {
   signToken,
   verifyToken,
+  revokeToken,
   hashPassword,
   comparePassword,
   requireAdmin,

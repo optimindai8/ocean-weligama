@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { ShieldCheck, Eye, EyeOff, Loader2 } from "lucide-react";
+import { setAdminSession, clearAdminSession } from "@/lib/adminSession";
 
 const loginSchema = z.object({
   email: z.string().email("Valid email required"),
@@ -28,13 +29,30 @@ export default function AdminLoginPage() {
     defaultValues: { email: "", password: "" },
   });
 
+  useEffect(() => {
+    clearAdminSession();
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const reason = sp.get("reason");
+    if (reason === "idle" || reason === "expired") {
+      toast({
+        title: "Session Ended",
+        description:
+          reason === "idle"
+            ? "You were signed out after 30 minutes of inactivity. Please sign in again."
+            : "Your admin session has expired. Please sign in again.",
+      });
+      window.history.replaceState({}, "", "/ow-admin");
+    }
+  }, [toast]);
+
   function onSubmit(data: LoginForm) {
     adminLogin.mutate(
       { data },
       {
         onSuccess: (result) => {
           const r = result as { token: string };
-          localStorage.setItem("ow-admin-token", r.token);
+          setAdminSession(r.token);
           setLocation("/ow-admin/dashboard");
         },
         onError: () => {

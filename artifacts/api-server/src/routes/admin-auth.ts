@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { users } from "@workspace/db";
 import { eq, isNull } from "drizzle-orm";
-import { signToken, comparePassword, requireAdmin } from "../lib/auth.js";
+import { signToken, revokeToken, comparePassword, requireAdmin } from "../lib/auth.js";
 import { authEndpointRateLimiter } from "../security/rateLimiter.js";
 
 const router = Router();
@@ -75,11 +75,18 @@ router.post("/v1/admin/auth/login", authEndpointRateLimiter, async (req, res) =>
 });
 
 router.post("/v1/admin/auth/logout", (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const token = authHeader.slice(7).trim();
+    if (token) revokeToken(token);
+  }
+  res.setHeader("Cache-Control", "no-store");
   res.json({ ok: true });
 });
 
 router.get("/v1/admin/auth/me", requireAdmin, async (req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store");
     const admin = (req as typeof req & { admin: { id: string } }).admin;
 
     const [user] = await db
@@ -87,8 +94,8 @@ router.get("/v1/admin/auth/me", requireAdmin, async (req, res) => {
       .from(users)
       .where(eq(users.id, admin.id));
 
-    if (!user) {
-      res.status(404).json({ error: "User not found" });
+    if (!user || !user.isActive || user.deletedAt) {
+      res.status(401).json({ error: "Session no longer valid" });
       return;
     }
 

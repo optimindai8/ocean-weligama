@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { getAdminToken } from "@/lib/adminSession";
 import {
   BedDouble,
   Plus,
@@ -203,7 +204,7 @@ export default function AdminRooms() {
       let completed = 0;
       const isDev = import.meta.env.DEV;
       const apiUrl = isDev ? (import.meta.env.VITE_API_URL || "http://localhost:8080") : "";
-      const token = localStorage.getItem("ow-admin-token");
+      const token = getAdminToken();
       
       if (!token) {
         toast({ variant: "destructive", title: "Authentication Error", description: "No admin token found. Please log in again." });

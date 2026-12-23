@@ -4,6 +4,7 @@ import { AdminLayout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { customFetch } from "@workspace/api-client-react";
+import { getAdminToken } from "@/lib/adminSession";
 import {
   TrendingDown,
   TrendingUp,
@@ -79,7 +80,7 @@ const SEASONS = [
 const API_BASE = "/api/v1/admin/rate-adjustments";
 
 function getToken() {
-  return localStorage.getItem("ow-admin-token") || "";
+  return getAdminToken() || "";
 }
 
 async function apiFetch<T = any>(url: string, options: RequestInit = {}): Promise<T> {

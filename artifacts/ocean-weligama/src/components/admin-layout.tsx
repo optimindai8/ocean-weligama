@@ -1,6 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useCallback, useState } from "react";
 import { Link, useLocation } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAdminLogout, useAdminGetMe, getAdminGetMeQueryKey, useAdminGetNotificationCounts, getAdminGetNotificationCountsQueryKey } from "@workspace/api-client-react";
+import {
+  checkAdminSession,
+  clearAdminSession,
+  touchAdminActivity,
+} from "@/lib/adminSession";
 import {
   LayoutDashboard,
   Calendar,
@@ -81,37 +87,110 @@ const NAV_SECTIONS: NavSection[] = [
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
+  const queryClient = useQueryClient();
   const adminLogout = useAdminLogout();
+  const [sessionValid, setSessionValid] = useState<boolean>(() => checkAdminSession().valid);
 
-  const { isError, error } = useAdminGetMe({
+  const expireAndRedirect = useCallback(
+    (reason?: "expired" | "idle") => {
+      clearAdminSession();
+      setSessionValid(false);
+      queryClient.clear();
+      setLocation(reason ? `/ow-admin?reason=${reason}` : "/ow-admin");
+    },
+    [queryClient, setLocation],
+  );
+
+  const { isError, error, refetch: refetchMe } = useAdminGetMe({
     query: {
       queryKey: getAdminGetMeQueryKey(),
+      enabled: sessionValid,
       retry: false,
+      staleTime: 0,
+      refetchOnWindowFocus: true,
     },
   });
 
   const { data: notifications } = useAdminGetNotificationCounts({
     query: {
       queryKey: getAdminGetNotificationCountsQueryKey(),
+      enabled: sessionValid,
       refetchInterval: 30000,
-    }
+    },
   });
 
+  // Enforce server 401/403 rejection immediately
   useEffect(() => {
-    const token = localStorage.getItem("ow-admin-token");
-    if (!token || (isError && (error as any)?.status === 401)) {
-      localStorage.removeItem("ow-admin-token");
-      setLocation("/ow-admin");
+    const status = checkAdminSession();
+    if (!status.valid) {
+      expireAndRedirect(status.reason === "missing" ? undefined : status.reason);
+      return;
     }
-  }, [setLocation, isError, error]);
+    const errStatus = (error as any)?.status;
+    if (isError && (errStatus === 401 || errStatus === 403)) {
+      expireAndRedirect("expired");
+    }
+  }, [isError, error, expireAndRedirect]);
+
+  // Track active admin interaction + enforce idle/JWT expiry on interval and tab wake-up
+  useEffect(() => {
+    const verifyNow = (revalidateServer = false) => {
+      const status = checkAdminSession();
+      if (!status.valid) {
+        expireAndRedirect(status.reason === "missing" ? undefined : status.reason);
+        return;
+      }
+      if (revalidateServer) {
+        refetchMe();
+      }
+    };
+
+    const handleActivity = () => touchAdminActivity();
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        verifyNow(true);
+      }
+    };
+    const handleFocus = () => verifyNow(true);
+
+    const activityEvents: Array<keyof WindowEventMap> = [
+      "pointerdown",
+      "keydown",
+      "scroll",
+      "touchstart",
+    ];
+    for (const evt of activityEvents) {
+      window.addEventListener(evt, handleActivity, { passive: true });
+    }
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("focus", handleFocus);
+
+    const intervalId = window.setInterval(() => verifyNow(false), 30_000);
+
+    return () => {
+      for (const evt of activityEvents) {
+        window.removeEventListener(evt, handleActivity);
+      }
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("focus", handleFocus);
+      window.clearInterval(intervalId);
+    };
+  }, [expireAndRedirect, refetchMe]);
 
   function handleLogout() {
     adminLogout.mutate(undefined, {
       onSettled: () => {
-        localStorage.removeItem("ow-admin-token");
+        clearAdminSession();
+        setSessionValid(false);
+        queryClient.clear();
         setLocation("/ow-admin");
       },
     });
+  }
+
+  // Never render protected admin UI if no active valid session exists
+  if (!sessionValid) {
+    return null;
   }
 
   return (

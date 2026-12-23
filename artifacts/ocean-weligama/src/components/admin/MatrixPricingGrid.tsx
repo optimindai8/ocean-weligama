@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Save } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAdminToken } from "@/lib/adminSession";
 
 interface Room {
   id: string;
@@ -48,7 +49,7 @@ export function MatrixPricingGrid() {
       const apiUrl = isDev ? (import.meta.env.VITE_API_URL || "http://localhost:8080") : "";
       const res = await fetch(`${apiUrl}/api/v1/admin/matrix-pricing`, {
         headers: {
-          "Authorization": `Bearer ${localStorage.getItem("ow-admin-token")}`,
+          "Authorization": `Bearer ${getAdminToken() || ""}`,
         },
       });
       if (!res.ok) throw new Error("Failed to fetch matrix data");
@@ -112,7 +113,7 @@ export function MatrixPricingGrid() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("ow-admin-token")}`,
+          "Authorization": `Bearer ${getAdminToken() || ""}`,
         },
         body: JSON.stringify(payload),
       });

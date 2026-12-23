@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SmoothDropdown, type SmoothDropdownOption } from "./SmoothDropdown";
+import { getAdminToken } from "@/lib/adminSession";
 import {
   BedDouble,
   Calendar,
@@ -116,7 +117,7 @@ async function fetchRoomVisitors(params: {
   year: number | "all";
   month: number | "all";
 }): Promise<RoomVisitorsAnalyticsDto> {
-  const token = localStorage.getItem("ow-admin-token");
+  const token = getAdminToken();
   const qs = new URLSearchParams();
   if (params.year !== "all") qs.set("year", String(params.year));
   if (params.year !== "all" && params.month !== "all") qs.set("month", String(params.month));

@@ -16,6 +16,7 @@ import {
   GripVertical,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getAdminToken } from "@/lib/adminSession";
 
 const API_URL = import.meta.env.DEV
   ? import.meta.env.VITE_API_URL || "http://localhost:8080"
@@ -31,7 +32,7 @@ type FaqItem = {
 };
 
 function getAuthHeaders() {
-  const token = localStorage.getItem("ow-admin-token");
+  const token = getAdminToken();
   return {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),

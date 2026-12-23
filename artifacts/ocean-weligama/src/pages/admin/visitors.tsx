@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AdminLayout } from "@/components/admin-layout";
 import { GuestCountriesTab } from "@/components/admin/GuestCountriesTab";
 import { RoomVisitorsTab } from "@/components/admin/RoomVisitorsTab";
+import { getAdminToken } from "@/lib/adminSession";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -125,10 +126,10 @@ interface DashboardAnalyticsDto {
 }
 
 async function fetchAnalytics(period: ReportPeriod): Promise<DashboardAnalyticsDto> {
-  const token = localStorage.getItem("ow-admin-token");
+  const token = getAdminToken();
   const res = await fetch(`/api/v1/admin/visitors/analytics?period=${period}`, {
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${token || ""}`,
     },
   });
   if (!res.ok) {
@@ -138,11 +139,11 @@ async function fetchAnalytics(period: ReportPeriod): Promise<DashboardAnalyticsD
 }
 
 async function resetAllAnalytics(): Promise<{ ok: boolean; message: string }> {
-  const token = localStorage.getItem("ow-admin-token");
+  const token = getAdminToken();
   const res = await fetch("/api/v1/admin/visitors/reset", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${token || ""}`,
     },
   });
   if (!res.ok) {

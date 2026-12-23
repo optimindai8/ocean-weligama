@@ -31,9 +31,10 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { AdminLayout } from "@/components/admin-layout";
 import { motion } from "framer-motion";
+import { getAdminToken } from "@/lib/adminSession";
 
 const customFetch = async (endpoint: string, options: RequestInit = {}) => {
-  const token = localStorage.getItem("ow-admin-token");
+  const token = getAdminToken();
   const headers = {
     ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -45,7 +46,7 @@ const customFetch = async (endpoint: string, options: RequestInit = {}) => {
 };
 
 const apiDelete = async (endpoint: string) => {
-  const token = localStorage.getItem("ow-admin-token");
+  const token = getAdminToken();
   const res = await fetch(endpoint, {
     method: "DELETE",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
