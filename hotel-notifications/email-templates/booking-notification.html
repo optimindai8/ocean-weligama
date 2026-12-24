@@ -3,236 +3,144 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="x-apple-disable-message-reformatting">
-  <title>New Booking {{booking_ref}}</title>
+  <title>Reservation {{booking_ref}} - {{hotel_name}}</title>
 </head>
+<body style="margin:0; padding:24px 12px; background-color:#f8fafc; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#0f172a; line-height:1.5;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px; margin:0 auto; background-color:#ffffff; border:1px solid #e2e8f0; border-top:3px solid #0b2545; border-radius:6px;">
 
-<body style="margin:0; padding:0; background-color:#f4f6f8; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
-
-  <!-- Preheader Preview (Visible in inbox list, hidden in email body) -->
-  <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:transparent; mso-hide:all; font-size:1px; line-height:1px;">
-    New booking #{{booking_ref}} from {{guest_name}} &bull; {{nights}} night(s) in {{room_name}} &bull; Total: {{total_price}}
-  </div>
-
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f6f8; width:100%; margin:0; padding:36px 14px;">
     <tr>
-      <td align="center">
-
-        <!-- Main Container -->
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; background-color:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; box-shadow:0 4px 6px -1px rgba(0, 0, 0, 0.04);">
-
-          <!-- Header -->
-          <tr>
-            <td style="background-color:#0b2545; padding:32px 36px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td>
-                    <p style="margin:0; font-size:11px; line-height:16px; letter-spacing:1.8px; font-weight:700; text-transform:uppercase; color:#c5a880;">
-                      {{hotel_name}}
-                    </p>
-                    <h1 style="margin:8px 0 0; font-size:22px; line-height:28px; font-weight:700; color:#ffffff;">
-                      New Booking Request
-                    </h1>
-                    <p style="margin:6px 0 0; font-size:13px; line-height:20px; color:#cbd5e1;">
-                      A new reservation request has been received from the website.
-                    </p>
-                  </td>
-                  <td align="right" valign="top">
-                    <span style="display:inline-block; padding:5px 12px; background-color:rgba(255,255,255,0.14); color:#ffffff; font-size:12px; font-weight:700; border-radius:14px; letter-spacing:0.5px; font-family:monospace;">
-                      {{booking_ref}}
-                    </span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <!-- Total Booking Price Callout -->
-          <tr>
-            <td style="padding:28px 36px 8px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef4fb; border-left:4px solid #0b2545; border-radius:8px; padding:20px 24px;">
-                <tr>
-                  <td>
-                    <p style="margin:0; font-size:11px; line-height:16px; letter-spacing:1px; font-weight:700; text-transform:uppercase; color:#475569;">
-                      Total Booking Value
-                    </p>
-                    <p style="margin:6px 0 0; font-size:32px; line-height:38px; font-weight:800; color:#0b2545;">
-                      {{total_price}}
-                    </p>
-                    <p style="margin:6px 0 0; font-size:13px; line-height:18px; color:#64748b;">
-                      {{nights}} night(s) &bull; {{guests}} guest(s) &bull; Avg {{price_per_night}} / night
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <!-- Guest Details -->
-          <tr>
-            <td style="padding:24px 36px 6px;">
-
-              <p style="margin:0 0 14px; font-size:12px; line-height:16px; font-weight:700; color:#0b2545; letter-spacing:0.8px; text-transform:uppercase;">
-                Guest Information
-              </p>
-
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-
-                <tr>
-                  <td width="125" valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:13px; line-height:20px; font-weight:600; color:#64748b;">
-                    Full Name
-                  </td>
-                  <td valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; line-height:20px; font-weight:700; color:#0f172a;">
-                    {{guest_name}}
-                  </td>
-                </tr>
-
-                <tr>
-                  <td width="125" valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:13px; line-height:20px; font-weight:600; color:#64748b;">
-                    Email Address
-                  </td>
-                  <td valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; line-height:20px; color:#0284c7; word-break:break-word;">
-                    <a href="mailto:{{email}}" style="color:#0284c7; text-decoration:none; font-weight:500;">
-                      {{email}}
-                    </a>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td width="125" valign="top" style="padding:10px 0; font-size:13px; line-height:20px; font-weight:600; color:#64748b;">
-                    Phone Number
-                  </td>
-                  <td valign="top" style="padding:10px 0; font-size:14px; line-height:20px; color:#0f172a;">
-                    <a href="tel:{{phone}}" style="color:#0f172a; text-decoration:none;">
-                      {{phone}}
-                    </a>
-                  </td>
-                </tr>
-
-              </table>
-
-            </td>
-          </tr>
-
-          <!-- Stay Details -->
-          <tr>
-            <td style="padding:20px 36px 6px;">
-
-              <p style="margin:0 0 14px; font-size:12px; line-height:16px; font-weight:700; color:#0b2545; letter-spacing:0.8px; text-transform:uppercase;">
-                Reservation &amp; Stay Details
-              </p>
-
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-
-                <tr>
-                  <td width="125" valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:13px; line-height:20px; font-weight:600; color:#64748b;">
-                    Accommodation
-                  </td>
-                  <td valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; line-height:20px; font-weight:700; color:#0f172a;">
-                    {{room_name}}
-                  </td>
-                </tr>
-
-                <tr>
-                  <td width="125" valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:13px; line-height:20px; font-weight:600; color:#64748b;">
-                    Check-in
-                  </td>
-                  <td valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; line-height:20px; font-weight:600; color:#0f172a;">
-                    {{check_in}}
-                  </td>
-                </tr>
-
-                <tr>
-                  <td width="125" valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:13px; line-height:20px; font-weight:600; color:#64748b;">
-                    Check-out
-                  </td>
-                  <td valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; line-height:20px; font-weight:600; color:#0f172a;">
-                    {{check_out}}
-                  </td>
-                </tr>
-
-                <tr>
-                  <td width="125" valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:13px; line-height:20px; font-weight:600; color:#64748b;">
-                    Stay Duration
-                  </td>
-                  <td valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; line-height:20px; color:#0f172a;">
-                    {{nights}} night(s)
-                  </td>
-                </tr>
-
-                <tr>
-                  <td width="125" valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:13px; line-height:20px; font-weight:600; color:#64748b;">
-                    Guest Count
-                  </td>
-                  <td valign="top" style="padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; line-height:20px; color:#0f172a;">
-                    {{guests}} guest(s)
-                  </td>
-                </tr>
-
-                <tr>
-                  <td width="125" valign="top" style="padding:10px 0; font-size:13px; line-height:20px; font-weight:600; color:#64748b;">
-                    Received At
-                  </td>
-                  <td valign="top" style="padding:10px 0; font-size:14px; line-height:20px; color:#475569;">
-                    {{time}}
-                  </td>
-                </tr>
-
-              </table>
-
-            </td>
-          </tr>
-
-          <!-- Special Requests / Notes -->
-          <tr>
-            <td style="padding:20px 36px 26px;">
-
-              <p style="margin:0 0 10px; font-size:12px; line-height:16px; font-weight:700; color:#0b2545; letter-spacing:0.8px; text-transform:uppercase;">
-                Special Requests &amp; Add-ons
-              </p>
-
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
-                <tr>
-                  <td style="padding:16px 18px; font-size:13px; line-height:22px; color:#334155; white-space:pre-wrap; word-wrap:break-word;">{{notes}}</td>
-                </tr>
-              </table>
-
-            </td>
-          </tr>
-
-          <!-- Action Button & Instructions -->
-          <tr>
-            <td style="padding:0 36px 32px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="background-color:#0b2545; border-radius:6px; text-align:center;">
-                    <a href="mailto:{{email}}?subject=Ocean%20Air%20Weligama%20Booking%20Confirmation%20{{booking_ref}}" style="display:inline-block; padding:12px 24px; font-size:13px; font-weight:700; color:#ffffff; text-decoration:none; letter-spacing:0.5px;">
-                      Reply &amp; Confirm with {{guest_name}} &rarr;
-                    </a>
-                  </td>
-                </tr>
-              </table>
-              <p style="margin:12px 0 0; font-size:12px; line-height:18px; color:#64748b;">
-                Clicking the button above or replying directly from your email will message <strong>{{email}}</strong> with the reference subject attached.
-              </p>
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td style="background-color:#f8fafc; border-top:1px solid #e2e8f0; padding:18px 36px; border-radius:0 0 12px 12px; text-align:center;">
-              <p style="margin:0; font-size:12px; line-height:18px; color:#94a3b8;">
-                Automated booking notification &bull; <strong>{{hotel_name}}</strong> website
-              </p>
-            </td>
-          </tr>
-
-        </table>
-        <!-- End Main Container -->
-
+      <td style="padding:24px 28px 18px; border-bottom:1px solid #e2e8f0;">
+        <p style="margin:0; font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#9a7b4f;">{{hotel_name}}</p>
+        <h1 style="margin:6px 0 4px; font-size:20px; font-weight:700; color:#0b2545;">New Reservation Details</h1>
+        <p style="margin:0; font-size:13px; color:#475569;">Reference: <strong style="color:#0f172a;">{{booking_ref}}</strong> &nbsp;|&nbsp; Received: {{time}}</p>
       </td>
     </tr>
-  </table>
 
+    <tr>
+      <td style="padding:20px 28px 12px;">
+        <p style="margin:0 0 10px; font-size:11px; font-weight:700; letter-spacing:0.9px; text-transform:uppercase; color:#0b2545;">1. Guest Details</p>
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;">
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Full Name</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#0f172a; font-weight:600;">{{guest_name}}</td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Email</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9;"><a href="mailto:{{email}}" style="color:#0b2545; text-decoration:underline;">{{email}}</a></td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Phone</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#0f172a;">{{phone}}</td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; color:#64748b; font-weight:600;">Country</td>
+            <td valign="top" style="padding:7px 0; color:#0f172a;">{{guest_country}}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:14px 28px 12px; border-top:1px solid #f1f5f9;">
+        <p style="margin:0 0 10px; font-size:11px; font-weight:700; letter-spacing:0.9px; text-transform:uppercase; color:#0b2545;">2. Stay Overview</p>
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;">
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Check-in</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#0f172a; font-weight:600;">{{check_in}}</td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Check-out</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#0f172a; font-weight:600;">{{check_out}}</td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Duration</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#0f172a;">{{nights}} night(s)</td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Guests</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#0f172a;">{{guests}} guest(s)</td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; color:#64748b; font-weight:600;">Payment</td>
+            <td valign="top" style="padding:7px 0; color:#0f172a;">{{payment_method}}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:14px 28px 12px; border-top:1px solid #f1f5f9;">
+        <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:0.9px; text-transform:uppercase; color:#0b2545;">3. Selected Rooms</p>
+        <div style="padding:12px 14px; background-color:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; font-size:13px; line-height:1.65; color:#1e293b; white-space:pre-line;">{{rooms_summary}}</div>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:14px 28px 12px; border-top:1px solid #f1f5f9;">
+        <p style="margin:0 0 10px; font-size:11px; font-weight:700; letter-spacing:0.9px; text-transform:uppercase; color:#0b2545;">4. Packages, Experiences &amp; Transfers</p>
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:13px; line-height:1.6;">
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Packages</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#1e293b; white-space:pre-line;">{{packages_summary}}</td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Experiences / Add-ons</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#1e293b; white-space:pre-line;">{{addons_summary}}</td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:600;">Airport Transfer</td>
+            <td valign="top" style="padding:7px 0; border-bottom:1px solid #f1f5f9; color:#1e293b; white-space:pre-line;">{{airport_summary}}</td>
+          </tr>
+          <tr>
+            <td width="150" valign="top" style="padding:7px 0; color:#64748b; font-weight:600;">Special Offer</td>
+            <td valign="top" style="padding:7px 0; color:#1e293b;">{{offer_summary}}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:14px 28px 12px; border-top:1px solid #f1f5f9;">
+        <p style="margin:0 0 10px; font-size:11px; font-weight:700; letter-spacing:0.9px; text-transform:uppercase; color:#0b2545;">5. Price Summary</p>
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px; background-color:#f8fafc; border:1px solid #e2e8f0; border-radius:4px;">
+          <tr>
+            <td style="padding:9px 14px; border-bottom:1px solid #e2e8f0; color:#475569;">Accommodation &amp; Packages</td>
+            <td align="right" style="padding:9px 14px; border-bottom:1px solid #e2e8f0; color:#0f172a; font-weight:600;">{{room_subtotal}}</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 14px; border-bottom:1px solid #e2e8f0; color:#475569;">Experiences &amp; Add-ons</td>
+            <td align="right" style="padding:9px 14px; border-bottom:1px solid #e2e8f0; color:#0f172a; font-weight:600;">{{addons_subtotal}}</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 14px; border-bottom:1px solid #e2e8f0; color:#475569;">Airport Transfer</td>
+            <td align="right" style="padding:9px 14px; border-bottom:1px solid #e2e8f0; color:#0f172a; font-weight:600;">{{airport_subtotal}}</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 14px; border-bottom:1px solid #e2e8f0; color:#64748b; font-size:13px;">Average Rate per Night</td>
+            <td align="right" style="padding:9px 14px; border-bottom:1px solid #e2e8f0; color:#64748b; font-size:13px;">{{price_per_night}}</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 14px; color:#0b2545; font-size:15px; font-weight:700;">Total Amount</td>
+            <td align="right" style="padding:12px 14px; color:#0b2545; font-size:17px; font-weight:700;">{{total_price}}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:14px 28px 20px; border-top:1px solid #f1f5f9;">
+        <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:0.9px; text-transform:uppercase; color:#0b2545;">6. Special Requests</p>
+        <div style="padding:12px 14px; background-color:#ffffff; border:1px solid #e2e8f0; border-left:3px solid #0b2545; border-radius:4px; font-size:13px; line-height:1.65; color:#1e293b; white-space:pre-wrap;">{{notes}}</div>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:16px 28px 22px; background-color:#f8fafc; border-top:1px solid #e2e8f0; font-size:12px; color:#475569; line-height:1.6;">
+        <p style="margin:0 0 8px;">To confirm availability or reply to the guest, press <strong>Reply</strong> in your email client to write directly to <a href="mailto:{{email}}" style="color:#0b2545;">{{email}}</a>.</p>
+        <p style="margin:0; color:#64748b;">{{hotel_name}} &middot; {{hotel_address}} &middot; {{hotel_phone}}</p>
+      </td>
+    </tr>
+
+  </table>
 </body>
 </html>

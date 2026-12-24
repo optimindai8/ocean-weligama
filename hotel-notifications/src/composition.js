@@ -20,6 +20,8 @@ function createGateway(hotelEmailOverride) {
     formatter,
     hotelName: HOTEL.name,
     hotelEmail: hotelEmailOverride || HOTEL.email,
+    hotelAddress: HOTEL.address,
+    hotelPhone: HOTEL.phone,
   });
 }
 

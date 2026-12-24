@@ -33,13 +33,26 @@ export class EmailJsNotificationGateway {
   #format;
   #hotelName;
   #hotelEmail;
+  #hotelMeta;
 
-  constructor({ sdk = globalThis.emailjs, config, formatter, hotelName, hotelEmail } = {}) {
+  constructor({
+    sdk = globalThis.emailjs,
+    config,
+    formatter,
+    hotelName,
+    hotelEmail,
+    hotelAddress,
+    hotelPhone,
+  } = {}) {
     this.#sdk = sdk;
     this.#config = config || getEmailJsConfig();
     this.#format = formatter;
     this.#hotelName = hotelName;
     this.#hotelEmail = hotelEmail || 'pelanawhitehouse@gmail.com';
+    this.#hotelMeta = {
+      address: hotelAddress,
+      phone: hotelPhone,
+    };
 
     if (this.#sdk && typeof this.#sdk.init === 'function' && this.#config.publicKey) {
       try {
@@ -53,14 +66,28 @@ export class EmailJsNotificationGateway {
   sendContactNotification(message, sentAt) {
     return this.#send(
       'contact',
-      toContactTemplateParams(message, sentAt, this.#format, this.#hotelName, this.#hotelEmail),
+      toContactTemplateParams(
+        message,
+        sentAt,
+        this.#format,
+        this.#hotelName,
+        this.#hotelEmail,
+        this.#hotelMeta,
+      ),
     );
   }
 
   sendBookingNotification(booking, sentAt) {
     return this.#send(
       'booking',
-      toBookingTemplateParams(booking, sentAt, this.#format, this.#hotelName, this.#hotelEmail),
+      toBookingTemplateParams(
+        booking,
+        sentAt,
+        this.#format,
+        this.#hotelName,
+        this.#hotelEmail,
+        this.#hotelMeta,
+      ),
     );
   }
 

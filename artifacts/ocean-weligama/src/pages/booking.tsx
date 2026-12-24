@@ -1258,42 +1258,163 @@ export default function BookingPage() {
       });
 
       // Dispatch EmailJS booking notification to hotel owner inbox and wait (bounded) before redirect
-      const roomNames = selectedRooms.map(r => r.name).join(", ");
-      const finalTotal = (bk as any).totalAmount ? `€${(bk as any).totalAmount}` : `€${grandTotal}`;
-      const calculatedPricePerNight = nights > 0 ? `€${(parseFloat((bk as any).totalAmount || grandTotal) / nights).toFixed(2)}` : finalTotal;
+      const formatEur = (value: number) => `EUR ${value.toFixed(2)}`;
+      const roomNames = selectedRooms.map((r) => r.name).join(", ");
+      const parsedFinalTotal =
+        parseFloat(String((bk as any).totalAmount || grandTotal || "0")) || 0;
+      const finalTotal = formatEur(parsedFinalTotal);
+      const calculatedPricePerNight =
+        nights > 0 ? formatEur(parsedFinalTotal / nights) : finalTotal;
       const resolvedPhone =
         data.guestPhone?.trim() ||
         (dialCode && phoneLocal.trim() ? `${dialCode} ${phoneLocal.trim()}` : "Not provided");
+      const resolvedCountry =
+        data.guestNationality?.trim() ||
+        COUNTRIES.find((c) => c.code === selectedCountryCode)?.name ||
+        "Not specified";
+      const resolvedPaymentMethod =
+        data.paymentMethod === "online_card"
+          ? "Card Payment"
+          : data.paymentMethod === "cash"
+            ? "Pay at Property (Cash)"
+            : "Bank Transfer (to be arranged on confirmation)";
 
-      // Build clean owner email notes including selected add-ons & airport transfer details
-      const emailDetailParts: string[] = [];
-      if (Array.isArray(services) && selectedDbServiceIds.length > 0) {
-        const pickedServices = services
-          .filter((s: any) => selectedDbServiceIds.includes(s.id))
-          .map((s: any) => {
-            const q = serviceQuantities[s.id] ?? 1;
-            return `${s.name} (x${q})`;
-          });
-        if (pickedServices.length > 0) {
-          emailDetailParts.push(`Selected Packages & Add-ons: ${pickedServices.join(", ")}`);
+      const mainServicesList = Array.isArray(services)
+        ? services.filter((s: any) => s.type === "main")
+        : [];
+      const mainIdsSet = new Set(mainServicesList.map((s: any) => s.id));
+      const stayWeeks = nights / 7;
+
+      // 1. Per-room breakdown with accurate individual rates
+      const roomsSummaryLines: string[] = [];
+      const packageSummaryLines: string[] = [];
+
+      for (const room of selectedRooms) {
+        const roomPkgEntries: { pkgId: string; qty: number; mWeekly: number }[] = [];
+        if (nights >= 7) {
+          for (const [k, rawQty] of Object.entries(roomPackageCounts)) {
+            const [rId, pId] = k.split("::");
+            if (rId === room.id && pId && mainIdsSet.has(pId) && rawQty > 0) {
+              roomPkgEntries.push({
+                pkgId: pId,
+                qty: rawQty,
+                mWeekly: getMatrixWeeklyPrice(room.id, pId),
+              });
+            }
+          }
         }
+
+        const pricedEntries = roomPkgEntries.filter((e) => e.mWeekly > 0);
+        if (pricedEntries.length > 0) {
+          for (const entry of pricedEntries) {
+            const pkgObj = mainServicesList.find((s: any) => s.id === entry.pkgId);
+            const pkgName = pkgObj?.name || "Package";
+            const lineTotal = entry.mWeekly * stayWeeks * entry.qty;
+            roomsSummaryLines.push(
+              `- ${room.name} (${pkgName}${entry.qty > 1 ? ` x${entry.qty}` : ""}) - ${formatEur(lineTotal)} (${formatEur(entry.mWeekly)}/week)`,
+            );
+            packageSummaryLines.push(
+              `- ${room.name}: ${pkgName}${entry.qty > 1 ? ` (x${entry.qty})` : ""}`,
+            );
+          }
+        } else {
+          const roomNightly = getRoomEffectiveNightly(room);
+          const roomLineTotal = roomNightly * nights;
+          const cap = room.maxGuests || 1;
+          roomsSummaryLines.push(
+            `- ${room.name} (Up to ${cap} guest${cap > 1 ? "s" : ""}) - ${formatEur(roomLineTotal)} (${formatEur(roomNightly)}/night x ${nights} night${nights > 1 ? "s" : ""})`,
+          );
+          for (const entry of roomPkgEntries) {
+            const pkgObj = mainServicesList.find((s: any) => s.id === entry.pkgId);
+            if (pkgObj) {
+              packageSummaryLines.push(
+                `- ${room.name}: ${pkgObj.name}${entry.qty > 1 ? ` (x${entry.qty})` : ""}`,
+              );
+            }
+          }
+        }
+      }
+
+      if (lines.length > 0) {
+        lines.forEach((l) => packageSummaryLines.push(l.replace(/^\[|\]$/g, "")));
+      }
+      if (filledTravellers.length > 0) {
+        filledTravellers.forEach((t, idx) => {
+          const pkgObj = Array.isArray(services)
+            ? services.find((s: any) => s.id === t.packageId)
+            : null;
+          const pkgLabel = pkgObj ? pkgObj.name : "Package";
+          packageSummaryLines.push(
+            `- Traveller ${idx + 1} (${t.roomName}): ${t.firstName.trim()} ${t.lastName.trim()} | Package: ${pkgLabel} | Surf Level: ${t.surfLevel || "Not specified"}`,
+          );
+        });
+      }
+
+      // 2. Experiences / Optional add-ons with exact quantities and line totals
+      const addonSummaryLines: string[] = [];
+      let addonsSubtotalNum = 0;
+      if (Array.isArray(services) && selectedDbServiceIds.length > 0) {
+        for (const svcId of selectedDbServiceIds) {
+          const svc = services.find((s: any) => s.id === svcId);
+          if (svc && (svc as any).type !== "main") {
+            const unitPrice = parseFloat((svc as any).adjustedPrice || svc.basePrice || "0") || 0;
+            let qty = 1;
+            if (serviceQuantities && typeof serviceQuantities[svcId] === "number") {
+              qty = serviceQuantities[svcId];
+            } else if (svc.unit === "per_person") {
+              qty = Math.max(1, guestCount);
+            } else if (svc.unit === "per_day") {
+              qty = Math.max(1, nights);
+            }
+            const lineTotal = unitPrice * qty;
+            addonsSubtotalNum += lineTotal;
+            addonSummaryLines.push(
+              `- ${svc.name} (x${qty} @ ${formatEur(unitPrice)}) - ${formatEur(lineTotal)}`,
+            );
+          }
+        }
+      }
+
+      // 3. Airport transfer & flight details
+      const airportSummaryLines: string[] = [];
+      if (data.airportPickup) {
+        airportSummaryLines.push(`Pick-up: Included (${formatEur(ap.pickup)})`);
+      }
+      if (data.airportDrop) {
+        airportSummaryLines.push(`Drop-off: Included (${formatEur(ap.drop)})`);
       }
       if (data.airportPickup || data.airportDrop) {
-        const transferParts: string[] = [];
-        if (data.airportPickup) transferParts.push(`Airport Pick-up (€${ap.pickup.toFixed(0)})`);
-        if (data.airportDrop) transferParts.push(`Airport Drop-off (€${ap.drop.toFixed(0)})`);
         if (data.flightNumber) {
-          transferParts.push(
-            `Flight: ${data.flightNumber}${data.flightDate ? ` on ${data.flightDate}` : ""}${data.flightTime ? ` at ${data.flightTime}` : ""}`,
-          );
+          const flightMeta = [
+            `Flight ${data.flightNumber}`,
+            data.flightDate ? `Date: ${data.flightDate}` : "",
+            data.flightTime ? `Time: ${data.flightTime}` : "",
+          ]
+            .filter(Boolean)
+            .join(" | ");
+          airportSummaryLines.push(flightMeta);
         }
-        if (data.bringingSurfboard) transferParts.push("Bringing surfboard");
-        emailDetailParts.push(`Airport Transfer: ${transferParts.join(" | ")}`);
+        airportSummaryLines.push(
+          `Surfboard Luggage: ${data.bringingSurfboard ? "Yes" : "No"}`,
+        );
       }
-      if (sr.trim()) {
-        emailDetailParts.push(sr.trim());
-      }
-      const ownerEmailNotes = emailDetailParts.length > 0 ? emailDetailParts.join("\n") : "None";
+
+      // 4. Special offer / discount applied
+      const hasApplicableOffer =
+        claimedOffer &&
+        claimedOffer.roomIds &&
+        selectedRoomIds.some((id: string) => claimedOffer.roomIds.includes(id));
+      const offerSummaryText = hasApplicableOffer
+        ? `${claimedOffer.title} (${
+            claimedOffer.discountType === "fixed"
+              ? `EUR ${claimedOffer.discountValue} off per night`
+              : `${claimedOffer.discountValue}% discount`
+          })`
+        : "None";
+
+      const roomSubtotalNum = parseFloat(priceData?.roomSubtotal || "0") || 0;
+      const cleaningFeeNum = parseFloat(priceData?.cleaningFee || "0") || 0;
+      const pureGuestRequests = (data.specialRequests || "").trim() || "None";
 
       await Promise.race([
         sendBookingNotification({
@@ -1301,14 +1422,26 @@ export default function BookingPage() {
           guestFullName: data.guestFullName,
           guestEmail: data.guestEmail,
           guestPhone: resolvedPhone,
+          guestCountry: resolvedCountry,
+          paymentMethod: resolvedPaymentMethod,
           roomName: roomNames || "Selected Room",
+          roomsSummary: roomsSummaryLines.join("\n") || roomNames || "Selected Room",
+          packagesSummary:
+            packageSummaryLines.join("\n") || "Room Only (No main package selected)",
+          addonsSummary: addonSummaryLines.join("\n") || "None selected",
+          airportSummary: airportSummaryLines.join("\n") || "Not requested",
+          offerSummary: offerSummaryText,
           checkIn: toStr(dateRange.from),
           checkOut: toStr(dateRange.to),
           nights,
           guestCount,
+          roomSubtotal: formatEur(roomSubtotalNum),
+          addonsSubtotal: formatEur(addonsSubtotalNum),
+          airportSubtotal: formatEur(airportTotal),
+          cleaningFee: formatEur(cleaningFeeNum),
           totalPrice: finalTotal,
           pricePerNight: calculatedPricePerNight,
-          specialRequests: ownerEmailNotes,
+          specialRequests: pureGuestRequests,
         }),
         new Promise((resolve) => setTimeout(resolve, 6000)),
       ]);

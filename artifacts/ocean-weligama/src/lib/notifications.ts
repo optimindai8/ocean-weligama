@@ -30,11 +30,22 @@ export interface BookingNotificationPayload {
   guestFullName: string;
   guestEmail: string;
   guestPhone: string;
+  guestCountry?: string;
+  paymentMethod?: string;
   roomName: string;
+  roomsSummary?: string;
+  packagesSummary?: string;
+  addonsSummary?: string;
+  airportSummary?: string;
+  offerSummary?: string;
   checkIn: string;
   checkOut: string;
   nights: number;
   guestCount: number;
+  roomSubtotal?: string;
+  addonsSubtotal?: string;
+  airportSubtotal?: string;
+  cleaningFee?: string;
   totalPrice: string;
   pricePerNight?: string;
   specialRequests?: string;
@@ -76,11 +87,22 @@ export async function sendBookingNotification(
       guestFullName: payload.guestFullName,
       guestEmail: payload.guestEmail,
       guestPhone: payload.guestPhone?.trim() || "Not provided",
+      guestCountry: payload.guestCountry?.trim() || "Not specified",
+      paymentMethod: payload.paymentMethod?.trim() || "Bank Transfer (to be arranged on confirmation)",
       roomName: payload.roomName,
+      roomsSummary: payload.roomsSummary?.trim() || payload.roomName,
+      packagesSummary: payload.packagesSummary?.trim() || "Room Only (No main package selected)",
+      addonsSummary: payload.addonsSummary?.trim() || "None selected",
+      airportSummary: payload.airportSummary?.trim() || "Not requested",
+      offerSummary: payload.offerSummary?.trim() || "None",
       checkIn: payload.checkIn,
       checkOut: payload.checkOut,
       nights: payload.nights,
       guestCount: payload.guestCount,
+      roomSubtotal: payload.roomSubtotal,
+      addonsSubtotal: payload.addonsSubtotal,
+      airportSubtotal: payload.airportSubtotal,
+      cleaningFee: payload.cleaningFee,
       totalPrice: payload.totalPrice,
       pricePerNight: payload.pricePerNight,
       specialRequests: payload.specialRequests?.trim() || "None",
