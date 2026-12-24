@@ -5,6 +5,7 @@ import type { Clock } from '../ports/Clock.js';
 
 const ONLINE_WINDOW_MS = 90 * 1000;
 const TOP_N = 10;
+const COUNTRIES_LIMIT = 250;
 const TOP_PAGES_LIMIT = 50;
 const VISITORS_LIMIT = 200;
 
@@ -34,7 +35,7 @@ export class GetDashboardAnalytics {
         query.breakdown('page', range, TOP_PAGES_LIMIT),
         query.breakdown('medium', range, TOP_N),
         query.breakdown('source', range, TOP_N),
-        query.breakdown('country', range, TOP_N),
+        query.breakdown('country', range, COUNTRIES_LIMIT),
         query.breakdown('deviceType', range, TOP_N),
         query.breakdown('browser', range, TOP_N),
         query.breakdown('os', range, TOP_N),

@@ -486,6 +486,139 @@ router.get("/v1/admin/notifications/counts", requireAdmin, async (req, res) => {
   }
 });
 
+// Detailed Real-Data Admin Notification Feed (Bookings, Messages, Reviews, Gallery)
+router.get("/v1/admin/notifications/feed", requireAdmin, async (req, res) => {
+  try {
+    res.setHeader("Cache-Control", "no-store");
+
+    const [pendingBookings, unreadMessages, pendingReviews, pendingGallery] = await Promise.all([
+      db
+        .select({
+          id: bookings.id,
+          reference: bookings.reference,
+          guestFullName: bookings.guestFullName,
+          guestEmail: bookings.guestEmail,
+          checkIn: bookings.checkIn,
+          checkOut: bookings.checkOut,
+          nights: bookings.nights,
+          guestCount: bookings.guestCount,
+          totalAmount: bookings.totalAmount,
+          createdAt: bookings.createdAt,
+        })
+        .from(bookings)
+        .where(and(eq(bookings.status, "pending"), isNull(bookings.deletedAt)))
+        .orderBy(desc(bookings.createdAt))
+        .limit(20),
+
+      db
+        .select({
+          id: contactMessages.id,
+          fullName: contactMessages.fullName,
+          email: contactMessages.email,
+          subject: contactMessages.subject,
+          message: contactMessages.message,
+          createdAt: contactMessages.createdAt,
+        })
+        .from(contactMessages)
+        .where(and(eq(contactMessages.isRead, false), isNull(contactMessages.deletedAt)))
+        .orderBy(desc(contactMessages.createdAt))
+        .limit(20),
+
+      db
+        .select({
+          id: reviews.id,
+          guestName: reviews.guestName,
+          guestCountry: reviews.guestCountry,
+          ratingOverall: reviews.ratingOverall,
+          title: reviews.title,
+          reviewText: reviews.reviewText,
+          createdAt: reviews.createdAt,
+        })
+        .from(reviews)
+        .where(and(eq(reviews.isApproved, false), isNull(reviews.deletedAt)))
+        .orderBy(desc(reviews.createdAt))
+        .limit(20),
+
+      db
+        .select({
+          id: gallery.id,
+          mediaType: gallery.mediaType,
+          url: gallery.url,
+          thumbnailUrl: gallery.thumbnailUrl,
+          caption: gallery.caption,
+          altText: gallery.altText,
+          category: gallery.category,
+          createdAt: gallery.createdAt,
+        })
+        .from(gallery)
+        .where(and(eq(gallery.status, "pending"), isNull(gallery.deletedAt)))
+        .orderBy(desc(gallery.createdAt))
+        .limit(20),
+    ]);
+
+    const items = [
+      ...pendingBookings.map((b) => ({
+        id: `booking-${b.id}`,
+        recordId: b.id,
+        type: "booking" as const,
+        title: b.guestFullName || "New Booking",
+        subtitle: `${b.reference} · ${b.checkIn} to ${b.checkOut} (${b.nights}n, ${b.guestCount} ${b.guestCount === 1 ? "guest" : "guests"})`,
+        meta: b.totalAmount ? `€${parseFloat(String(b.totalAmount)).toFixed(0)}` : "Pending",
+        href: "/ow-admin/bookings",
+        createdAt: b.createdAt instanceof Date ? b.createdAt.toISOString() : String(b.createdAt),
+      })),
+      ...unreadMessages.map((m) => ({
+        id: `message-${m.id}`,
+        recordId: m.id,
+        type: "message" as const,
+        title: m.fullName || "Website Inquiry",
+        subtitle: (m.subject && m.subject.trim()) ? m.subject.trim() : (m.message || "").slice(0, 72),
+        meta: m.email || "Unread",
+        href: "/ow-admin/messages",
+        createdAt: m.createdAt instanceof Date ? m.createdAt.toISOString() : String(m.createdAt),
+      })),
+      ...pendingReviews.map((r) => ({
+        id: `review-${r.id}`,
+        recordId: r.id,
+        type: "review" as const,
+        title: r.guestName || "Guest Review",
+        subtitle: (r.title && r.title.trim()) ? r.title.trim() : (r.reviewText || "").slice(0, 72),
+        meta: `${r.ratingOverall || 5}/5 Rating`,
+        href: "/ow-admin/reviews",
+        createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
+      })),
+      ...pendingGallery.map((g) => ({
+        id: `gallery-${g.id}`,
+        recordId: g.id,
+        type: "gallery" as const,
+        title: (g.caption && g.caption.trim()) || (g.altText && g.altText.trim()) || "Pending Gallery Submission",
+        subtitle: `${g.category || "Gallery"} · ${g.mediaType === "video" ? "Video" : "Photo"} awaiting approval`,
+        meta: "Pending",
+        thumbnailUrl: g.thumbnailUrl || g.url || null,
+        href: "/ow-admin/gallery",
+        createdAt: g.createdAt instanceof Date ? g.createdAt.toISOString() : String(g.createdAt),
+      })),
+    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    const counts = {
+      bookings: pendingBookings.length,
+      messages: unreadMessages.length,
+      reviews: pendingReviews.length,
+      gallery: pendingGallery.length,
+      total:
+        pendingBookings.length +
+        unreadMessages.length +
+        pendingReviews.length +
+        pendingGallery.length,
+    };
+
+    return res.json({ counts, items });
+  } catch (err) {
+    req.log.error(err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.post("/v1/admin/notifications/mark-read", requireAdmin, async (req, res) => {
   try {
     const { type } = req.body;

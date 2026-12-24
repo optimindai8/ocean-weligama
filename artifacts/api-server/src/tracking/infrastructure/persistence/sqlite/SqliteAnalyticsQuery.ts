@@ -28,7 +28,7 @@ const DIMENSION_SQL: Record<BreakdownDimension, string> = {
   page: 'path',
   medium: 'medium',
   source: 'source',
-  country: "COALESCE(country, 'LK')",
+  country: "CASE WHEN country IS NULL OR TRIM(country) = '' OR UPPER(TRIM(country)) IN ('UN', 'UNKNOWN') THEN 'LK' ELSE UPPER(TRIM(country)) END",
   deviceType: 'device_type',
   browser: 'browser',
   os: 'os',

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AdminLayout } from "@/components/admin-layout";
 import { GuestCountriesTab } from "@/components/admin/GuestCountriesTab";
 import { RoomVisitorsTab } from "@/components/admin/RoomVisitorsTab";
+import { WorldVisitorMap } from "@/components/admin/WorldVisitorMap";
 import { getAdminToken } from "@/lib/adminSession";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -861,7 +862,7 @@ export default function AdminVisitors() {
 
   return (
     <AdminLayout>
-      <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8">
+      <div className="p-6 md:p-10 max-w-[1440px] mx-auto space-y-8">
         {/* Top Header & Range Controls */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 border-b border-slate-200/80 dark:border-slate-800 pb-6">
           <div>
@@ -1086,140 +1087,162 @@ export default function AdminVisitors() {
           </div>
         </div>
 
-        {/* Interactive Traffic Plot Section */}
-        <div className="rounded-3xl p-6 md:p-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-[#F5A623]" />
-                <h2 className="text-xl font-serif font-bold text-[#0B3D5E] dark:text-white">
-                  {period === "today" ? "Today's Hourly Traffic Breakdown" : "Visitor & Page View Trends"}
-                </h2>
+        {/* Side-by-Side Traffic Trends Plot & Real-Time Global Visitor World Map */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+          {/* Left: Interactive Traffic Plot Section */}
+          <div className="xl:col-span-6 rounded-3xl p-6 md:p-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between h-full">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-[#F5A623] shrink-0" />
+                  <h2 className="text-xl font-serif font-bold text-[#0B3D5E] dark:text-white truncate">
+                    {period === "today" ? "Today's Hourly Traffic Breakdown" : "Visitor & Page View Trends"}
+                  </h2>
+                </div>
+              </div>
+
+              {/* Chart toggle filters */}
+              <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 self-start sm:self-auto">
+                <button
+                  onClick={() => setChartView("all")}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${chartView === "all"
+                    ? "bg-[#0B3D5E] text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                    }`}
+                >
+                  Combined
+                </button>
+                <button
+                  onClick={() => setChartView("visitors")}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${chartView === "visitors"
+                    ? "bg-[#F5A623] text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                    }`}
+                >
+                  Visitors
+                </button>
+                <button
+                  onClick={() => setChartView("views")}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${chartView === "views"
+                    ? "bg-[#4BBCCC] text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                    }`}
+                >
+                  Page Views
+                </button>
               </div>
             </div>
 
-            {/* Chart toggle filters */}
-            <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <button
-                onClick={() => setChartView("all")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${chartView === "all"
-                  ? "bg-[#0B3D5E] text-white shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
-                  }`}
-              >
-                Combined
-              </button>
-              <button
-                onClick={() => setChartView("visitors")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${chartView === "visitors"
-                  ? "bg-[#F5A623] text-white shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
-                  }`}
-              >
-                Visitors
-              </button>
-              <button
-                onClick={() => setChartView("views")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${chartView === "views"
-                  ? "bg-[#4BBCCC] text-white shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
-                  }`}
-              >
-                Page Views
-              </button>
+            <div className="flex-1 min-h-[320px] w-full">
+              {isLoading ? (
+                <Skeleton className="w-full h-full min-h-[320px] rounded-2xl" />
+              ) : !data?.daily || data.daily.length === 0 ? (
+                <div className="h-full min-h-[320px] flex items-center justify-center text-slate-400 text-sm">
+                  No visitor traffic recorded yet for this period.
+                </div>
+              ) : period === "today" ? (
+                /* Bar Chart for Today */
+                <ResponsiveContainer width="100%" height={320}>
+                  <BarChart data={data.daily} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.15)" vertical={false} />
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={formatChartLabel}
+                      stroke="#94A3B8"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <Tooltip content={<CustomChartTooltip />} />
+                    {(chartView === "all" || chartView === "views") && (
+                      <Bar
+                        dataKey="pageViews"
+                        name="Page Views"
+                        fill="#4BBCCC"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    )}
+                    {(chartView === "all" || chartView === "visitors") && (
+                      <Bar
+                        dataKey="visitors"
+                        name="Unique Visitors"
+                        fill="#F5A623"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    )}
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                /* Area Chart for Multi-Day Periods */
+                <ResponsiveContainer width="100%" height={320}>
+                  <AreaChart data={data.daily} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="visitorGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#F5A623" stopOpacity={0.4} />
+                        <stop offset="95%" stopColor="#F5A623" stopOpacity={0.0} />
+                      </linearGradient>
+                      <linearGradient id="viewsGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#4BBCCC" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#4BBCCC" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.15)" vertical={false} />
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={formatChartLabel}
+                      stroke="#94A3B8"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <Tooltip content={<CustomChartTooltip />} />
+                    {(chartView === "all" || chartView === "views") && (
+                      <Area
+                        type="monotone"
+                        dataKey="pageViews"
+                        name="Page Views"
+                        stroke="#4BBCCC"
+                        strokeWidth={2.5}
+                        fillOpacity={1}
+                        fill="url(#viewsGradient)"
+                      />
+                    )}
+                    {(chartView === "all" || chartView === "visitors") && (
+                      <Area
+                        type="monotone"
+                        dataKey="visitors"
+                        name="Unique Visitors"
+                        stroke="#F5A623"
+                        strokeWidth={2.5}
+                        fillOpacity={1}
+                        fill="url(#visitorGradient)"
+                      />
+                    )}
+                  </AreaChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </div>
 
-          <div className="h-[320px] w-full">
-            {isLoading ? (
-              <Skeleton className="w-full h-full rounded-2xl" />
-            ) : !data?.daily || data.daily.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-slate-400 text-sm">
-                No visitor traffic recorded yet for this period.
-              </div>
-            ) : period === "today" ? (
-              /* Bar Chart for Today */
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.daily} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.15)" vertical={false} />
-                  <XAxis
-                    dataKey="date"
-                    tickFormatter={formatChartLabel}
-                    stroke="#94A3B8"
-                    fontSize={11}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
-                  <Tooltip content={<CustomChartTooltip />} />
-                  {(chartView === "all" || chartView === "views") && (
-                    <Bar
-                      dataKey="pageViews"
-                      name="Page Views"
-                      fill="#4BBCCC"
-                      radius={[4, 4, 0, 0]}
-                    />
-                  )}
-                  {(chartView === "all" || chartView === "visitors") && (
-                    <Bar
-                      dataKey="visitors"
-                      name="Unique Visitors"
-                      fill="#F5A623"
-                      radius={[4, 4, 0, 0]}
-                    />
-                  )}
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              /* Area Chart for Multi-Day Periods */
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data.daily} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="visitorGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#F5A623" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#F5A623" stopOpacity={0.0} />
-                    </linearGradient>
-                    <linearGradient id="viewsGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#4BBCCC" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#4BBCCC" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.15)" vertical={false} />
-                  <XAxis
-                    dataKey="date"
-                    tickFormatter={formatChartLabel}
-                    stroke="#94A3B8"
-                    fontSize={11}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
-                  <Tooltip content={<CustomChartTooltip />} />
-                  {(chartView === "all" || chartView === "views") && (
-                    <Area
-                      type="monotone"
-                      dataKey="pageViews"
-                      name="Page Views"
-                      stroke="#4BBCCC"
-                      strokeWidth={2.5}
-                      fillOpacity={1}
-                      fill="url(#viewsGradient)"
-                    />
-                  )}
-                  {(chartView === "all" || chartView === "visitors") && (
-                    <Area
-                      type="monotone"
-                      dataKey="visitors"
-                      name="Unique Visitors"
-                      stroke="#F5A623"
-                      strokeWidth={2.5}
-                      fillOpacity={1}
-                      fill="url(#visitorGradient)"
-                    />
-                  )}
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
+          {/* Right: Live Global Visitor World Map */}
+          <div className="xl:col-span-6 h-full">
+            <WorldVisitorMap
+              countries={data?.countries || []}
+              totalVisitors={summary.visitors}
+              isLoading={isLoading}
+              isFetching={isFetching}
+              periodLabel={
+                period === "today"
+                  ? "Today"
+                  : period === "7d"
+                    ? "Last 7 Days"
+                    : period === "30d"
+                      ? "Last 30 Days"
+                      : "Last 90 Days"
+              }
+            />
           </div>
         </div>
 
