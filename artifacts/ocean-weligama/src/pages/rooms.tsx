@@ -6,7 +6,7 @@ import { Footer } from "@/components/footer";
 import { openBookingTab } from "@/lib/openBookingTab";
 import { OptimizedHeroVideo } from "@/components/OptimizedHeroVideo";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { 
   Users, 
   BedDouble, 
@@ -587,11 +587,13 @@ export default function RoomsPage() {
 
           {/* Grid Content */}
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-9">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Skeleton key={i} className="h-[490px] rounded-[2.2rem]" />
-              ))}
-            </div>
+            <OrbitLoader
+              variant="card"
+              size="lg"
+              label="loading"
+              subtitle="Loading our coastal rooms..."
+              className="min-h-[360px]"
+            />
           ) : Array.isArray(paginatedRooms) && paginatedRooms.length > 0 ? (
             <>
               <AnimatePresence mode="wait">

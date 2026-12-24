@@ -24,7 +24,7 @@ import { format } from "date-fns";
 import * as XLSX from "xlsx";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 
 export default function AdminGuests() {
   const queryClient = useQueryClient();
@@ -262,10 +262,14 @@ export default function AdminGuests() {
           className="bg-white rounded-[2rem] border border-slate-100 shadow-lg shadow-slate-200/50 overflow-hidden"
         >
           {isLoading ? (
-            <div className="p-8 space-y-4">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <Skeleton key={i} className="h-16 rounded-2xl" />
-              ))}
+            <div className="p-6">
+              <AdminOrbitLoader
+                variant="inline"
+                size="lg"
+                label="loading"
+                subtitle="Loading guest directory..."
+                className="min-h-[320px]"
+              />
             </div>
           ) : filteredGuests.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-slate-400 bg-slate-50/50">

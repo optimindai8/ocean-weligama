@@ -13,7 +13,7 @@ import {
 } from "@workspace/api-client-react";
 import { AdminLayout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { getAdminToken } from "@/lib/adminSession";
@@ -382,9 +382,13 @@ export default function AdminRooms() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-[26rem] rounded-[2rem]" />)}
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading sanctuary rooms..."
+            className="min-h-[340px]"
+          />
         ) : roomList && roomList.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {roomList.map((room, idx) => {

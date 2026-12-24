@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useInView } from "framer-motion";
 import { useGetRoom } from "@workspace/api-client-react";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { 
   Users, BedDouble, Bath, Wifi, Check, ArrowLeft, X, 
   ChevronLeft, ChevronRight, Calendar, Camera, ShieldCheck, 
@@ -532,10 +532,14 @@ export default function RoomDetailPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <div className="pt-32 sm:pt-36 container mx-auto px-4 py-16 space-y-8 max-w-[1400px]">
-          <Skeleton className="h-96 rounded-3xl w-full" />
-          <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-32 w-full" />
+        <div className="flex-1 pt-32 sm:pt-36 container mx-auto px-4 py-16 flex items-center justify-center max-w-[1400px]">
+          <OrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading room details..."
+            className="min-h-[380px]"
+          />
         </div>
         <Footer />
       </div>

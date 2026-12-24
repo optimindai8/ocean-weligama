@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { ShieldCheck, Eye, EyeOff, Loader2 } from "lucide-react";
 import { setAdminSession, clearAdminSession } from "@/lib/adminSession";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 
 const loginSchema = z.object({
   email: z.string().email("Valid email required"),
@@ -69,6 +70,14 @@ export default function AdminLoginPage() {
         background: "radial-gradient(circle at 50% 12%, #0E3D60 0%, #071E2E 50%, #04121C 100%)",
       }}
     >
+      {adminLogin.isPending && (
+        <AdminOrbitLoader
+          variant="overlay"
+          size="lg"
+          label="loading"
+          subtitle="Authenticating admin session..."
+        />
+      )}
       {/* ── Ambient Brand Lighting ── */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {/* Soft Golden Sunrise Backlight */}

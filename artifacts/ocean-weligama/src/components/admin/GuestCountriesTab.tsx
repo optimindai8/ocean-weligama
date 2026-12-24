@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { Skeleton } from "@/components/ui/skeleton";
 import { SmoothDropdown, type SmoothDropdownOption } from "./SmoothDropdown";
+import { AdminOrbitLoader } from "./AdminOrbitLoader";
 import { getAdminToken } from "@/lib/adminSession";
 import {
   Globe,
@@ -834,12 +834,13 @@ export function GuestCountriesTab() {
 
       {/* Main Data Table */}
       {isLoading ? (
-        <div className="space-y-2.5">
-          <Skeleton className="h-11 w-full rounded-xl" />
-          <Skeleton className="h-11 w-full rounded-xl" />
-          <Skeleton className="h-11 w-full rounded-xl" />
-          <Skeleton className="h-11 w-full rounded-xl" />
-        </div>
+        <AdminOrbitLoader
+          variant="inline"
+          size="md"
+          label="loading"
+          subtitle="Loading guest countries analytics..."
+          className="min-h-[280px]"
+        />
       ) : error ? (
         <div className="p-6 rounded-2xl border border-rose-200 bg-rose-50/70 text-center space-y-2">
           <p className="text-sm font-bold text-rose-700">

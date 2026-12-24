@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { Footer } from "@/components/footer";
 import { OptimizedHeroVideo } from "@/components/OptimizedHeroVideo";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import {
   HelpCircle,
   Waves,
@@ -659,10 +660,13 @@ export default function FAQPage() {
             {/* LEFT COLUMN: Question Accordion Cards & Pagination (7 cols on lg) */}
             <div className="lg:col-span-7 space-y-4">
               {dbLoading ? (
-                <div className="flex flex-col items-center justify-center py-20 bg-white/70 backdrop-blur-xl rounded-[2.5rem] border border-white/80 shadow-sm">
-                  <Loader2 className="w-8 h-8 text-[#0B3D5E] animate-spin mb-4" />
-                  <p className="text-slate-500 text-sm font-medium">Curating answers for you...</p>
-                </div>
+                <OrbitLoader
+                  variant="inline"
+                  size="lg"
+                  label="loading"
+                  subtitle="Curating answers for you..."
+                  className="min-h-[320px]"
+                />
               ) : pagedFaqs.length === 0 ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.97 }}

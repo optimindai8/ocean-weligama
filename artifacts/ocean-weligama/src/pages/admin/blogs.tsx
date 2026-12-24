@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { useToast } from "@/hooks/use-toast";
 import {
   useAdminListBlogs,
@@ -288,9 +288,13 @@ export default function AdminBlogs() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-64 rounded-2xl" />)}
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading journal stories..."
+            className="min-h-[340px]"
+          />
         ) : blogList && blogList.length > 0 ? (
           <motion.div 
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"

@@ -13,7 +13,7 @@ import {
 import { AdminLayout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -376,8 +376,14 @@ export default function AdminBookings() {
           className="bg-white rounded-[2rem] border border-slate-100 shadow-lg shadow-slate-200/50 overflow-hidden"
         >
           {isLoading ? (
-            <div className="p-8 space-y-4">
-              {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-16 rounded-2xl" />)}
+            <div className="p-6">
+              <AdminOrbitLoader
+                variant="inline"
+                size="lg"
+                label="loading"
+                subtitle="Loading reservation records..."
+                className="min-h-[320px]"
+              />
             </div>
           ) : filteredBookings && filteredBookings.length > 0 ? (
             <div className="overflow-x-auto max-h-[60vh] overflow-y-auto relative">

@@ -7,7 +7,7 @@ import {
   useListServices,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { normalizeAssetUrl } from "@/lib/assetUrl";
 import {
   ArrowRight,
@@ -176,12 +176,14 @@ export default function BookingConfirmationPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F4F8FB] pt-32 px-4">
-        <div className="text-center space-y-4 max-w-lg w-full">
-          <Skeleton className="h-14 w-14 rounded-2xl mx-auto" />
-          <Skeleton className="h-8 w-56 mx-auto" />
-          <Skeleton className="h-64 w-full rounded-[2rem]" />
-        </div>
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F8FB] pt-24 px-4">
+        <OrbitLoader
+          variant="card"
+          size="lg"
+          label="loading"
+          subtitle="Loading your booking confirmation..."
+          className="min-h-[340px]"
+        />
       </div>
     );
   }

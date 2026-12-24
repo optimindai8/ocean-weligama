@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Save } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "./AdminOrbitLoader";
 import { getAdminToken } from "@/lib/adminSession";
 
 interface Room {
@@ -140,11 +140,13 @@ export function MatrixPricingGrid() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
-      </div>
+      <AdminOrbitLoader
+        variant="inline"
+        size="md"
+        label="loading"
+        subtitle="Loading pricing matrix..."
+        className="min-h-[280px]"
+      />
     );
   }
 

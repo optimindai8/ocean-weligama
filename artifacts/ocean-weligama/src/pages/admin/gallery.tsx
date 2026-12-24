@@ -8,6 +8,7 @@ import {
   getAdminGetNotificationCountsQueryKey,
 } from "@workspace/api-client-react";
 import { AdminLayout } from "@/components/admin-layout";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import {
   Check,
   X,
@@ -133,11 +134,13 @@ export default function AdminGallery() {
 
         {/* Gallery Grid */}
         {isLoading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="aspect-square rounded-2xl bg-muted animate-pulse" />
-            ))}
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading gallery media..."
+            className="min-h-[340px]"
+          />
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <ImageIcon className="w-16 h-16 text-muted-foreground/30 mb-4" />

@@ -12,6 +12,7 @@ import {
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { OrbitLoader } from "@/components/OrbitLoader";
 
 const ANONYMOUS_DP = "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y";
 
@@ -314,9 +315,13 @@ export function Testimonials() {
             className="relative w-full mx-auto relative z-10"
           >
             {isLoading ? (
-              <div className="flex gap-6 justify-center">
-                 <div className="w-full max-w-4xl h-[280px] bg-white rounded-3xl animate-pulse border border-slate-100" />
-              </div>
+              <OrbitLoader
+                variant="inline"
+                size="md"
+                label="loading"
+                subtitle="Loading guest stories..."
+                className="min-h-[280px]"
+              />
             ) : reviews.length > 0 ? (
               <div className="relative">
                 <AnimatePresence mode="wait">

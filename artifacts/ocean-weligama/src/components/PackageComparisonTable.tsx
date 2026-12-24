@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useListServices, useGetSetting, useAdminUpdateSetting, useAdminUpdateService, type Service } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { toast } from "sonner";
 
 /* ─── Package Color Schemes ─────────────────────────────────────────────────── */
@@ -240,7 +241,15 @@ export function PackageComparisonTable({ isEditable = false }: { isEditable?: bo
   }, [rawServices, settingsData]);
 
   if (isLoadingServices) {
-    return <div className="py-24 text-center text-slate-500 font-bold">Loading comparison...</div>;
+    return (
+      <OrbitLoader
+        variant="inline"
+        size="lg"
+        label="loading"
+        subtitle="Loading package comparison..."
+        className="min-h-[300px]"
+      />
+    );
   }
 
   if (localPackages.length === 0) {

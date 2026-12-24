@@ -1,7 +1,7 @@
 import { useGetBlog, getGetBlogQueryKey, useListBlogs, getListBlogsQueryKey } from "@workspace/api-client-react";
 import { useRoute } from "wouter";
 import { Footer } from "@/components/footer";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   Calendar,
@@ -96,15 +96,14 @@ export default function BlogDetailPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <div className="flex-1 mt-32 container mx-auto px-4 max-w-4xl space-y-8">
-          <Skeleton className="h-10 w-48 rounded-full" />
-          <Skeleton className="h-16 w-3/4 rounded-2xl" />
-          <Skeleton className="h-[480px] w-full rounded-[2.5rem]" />
-          <div className="space-y-4 pt-6">
-            <Skeleton className="h-6 w-full" />
-            <Skeleton className="h-6 w-full" />
-            <Skeleton className="h-6 w-3/4" />
-          </div>
+        <div className="flex-1 mt-32 container mx-auto px-4 max-w-4xl flex items-center justify-center">
+          <OrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading story..."
+            className="min-h-[380px]"
+          />
         </div>
         <Footer />
       </div>

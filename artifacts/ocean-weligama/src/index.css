@@ -1888,6 +1888,121 @@ html {
   }
 }
 
+/* ── Admin Panel 3D Orbital Loading Animation (Uiverse.io by dimasptrautmaa) ── */
+.admin-orbit-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.admin-orbit-container {
+  --orbit-size: 190px;
+  --orbit-stroke: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  width: var(--orbit-size);
+  height: var(--orbit-size);
+}
+
+.admin-orbit-container--md {
+  --orbit-size: 152px;
+  --orbit-stroke: 6.5px;
+}
+
+.admin-orbit-container--sm {
+  --orbit-size: 108px;
+  --orbit-stroke: 5px;
+}
+
+.admin-orbit-label {
+  color: #0b3d5e;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  user-select: none;
+}
+
+.admin-orbit-label--light {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.admin-orbit-container--sm .admin-orbit-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+
+.admin-orbit-ring {
+  width: var(--orbit-size);
+  height: var(--orbit-size);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.admin-orbit-ring:nth-child(1) {
+  border-bottom: var(--orbit-stroke) solid rgb(255, 141, 249);
+  animation: admin-orbit-rotate1 2s linear infinite;
+}
+
+.admin-orbit-ring:nth-child(2) {
+  border-bottom: var(--orbit-stroke) solid rgb(255, 65, 106);
+  animation: admin-orbit-rotate2 2s linear infinite;
+}
+
+.admin-orbit-ring:nth-child(3) {
+  border-bottom: var(--orbit-stroke) solid rgb(0, 255, 255);
+  animation: admin-orbit-rotate3 2s linear infinite;
+}
+
+.admin-orbit-ring:nth-child(4) {
+  border-bottom: var(--orbit-stroke) solid rgb(252, 183, 55);
+  animation: admin-orbit-rotate4 2s linear infinite;
+}
+
+@keyframes admin-orbit-rotate1 {
+  from {
+    transform: rotateX(50deg) rotateZ(110deg);
+  }
+  to {
+    transform: rotateX(50deg) rotateZ(470deg);
+  }
+}
+
+@keyframes admin-orbit-rotate2 {
+  from {
+    transform: rotateX(20deg) rotateY(50deg) rotateZ(20deg);
+  }
+  to {
+    transform: rotateX(20deg) rotateY(50deg) rotateZ(380deg);
+  }
+}
+
+@keyframes admin-orbit-rotate3 {
+  from {
+    transform: rotateX(40deg) rotateY(130deg) rotateZ(450deg);
+  }
+  to {
+    transform: rotateX(40deg) rotateY(130deg) rotateZ(90deg);
+  }
+}
+
+@keyframes admin-orbit-rotate4 {
+  from {
+    transform: rotateX(70deg) rotateZ(270deg);
+  }
+  to {
+    transform: rotateX(70deg) rotateZ(630deg);
+  }
+}
+
+
 
 
 

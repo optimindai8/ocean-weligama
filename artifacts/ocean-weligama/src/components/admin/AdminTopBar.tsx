@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { getAdminToken } from "@/lib/adminSession";
 import { normalizeAssetUrl } from "@/lib/assetUrl";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 
 export interface AdminNavSearchItem {
   href: string;
@@ -156,6 +157,7 @@ export function AdminTopBar({
 
   const {
     data: feedData,
+    isLoading: feedLoading,
     isFetching: feedFetching,
     refetch: refetchFeed,
   } = useQuery({
@@ -497,7 +499,17 @@ export function AdminTopBar({
 
                 {/* Real Notification Items List */}
                 <div className="max-h-[340px] overflow-y-auto divide-y divide-slate-100">
-                  {filteredNotifs.length === 0 ? (
+                  {feedLoading && !feedData ? (
+                    <div className="p-4">
+                      <AdminOrbitLoader
+                        variant="inline"
+                        size="sm"
+                        label="loading"
+                        subtitle="Loading notifications..."
+                        className="min-h-[190px] py-5"
+                      />
+                    </div>
+                  ) : filteredNotifs.length === 0 ? (
                     <div className="py-10 px-6 text-center">
                       <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center mx-auto mb-2.5">
                         <CheckCircle2 className="w-5 h-5" />

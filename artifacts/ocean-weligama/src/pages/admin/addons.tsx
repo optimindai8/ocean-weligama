@@ -18,7 +18,7 @@ import {
 import { AdminLayout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -304,11 +304,13 @@ export default function AdminAddons() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Skeleton key={i} className="h-[22rem] rounded-[2.5rem]" />
-            ))}
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading experiences & add-ons..."
+            className="min-h-[340px]"
+          />
         ) : services && (services as Service[]).filter(s => s.type === "optional" && !s.category?.toLowerCase().includes("package")).length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {(services as Service[]).filter(s => s.type === "optional" && !s.category?.toLowerCase().includes("package")).map((service, idx) => (

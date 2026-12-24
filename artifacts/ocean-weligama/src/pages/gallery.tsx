@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Footer } from "@/components/footer";
 import { normalizeAssetUrl } from "@/lib/assetUrl";
 import { OptimizedHeroVideo } from "@/components/OptimizedHeroVideo";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import {
   X,
   Maximize2,
@@ -1016,11 +1017,13 @@ export default function GalleryPage() {
 
               {/* Photos Content */}
               {isLoading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {[...Array(6)].map((_, i) => (
-                    <div key={i} className="aspect-[4/5] rounded-3xl bg-slate-200/60 animate-pulse" />
-                  ))}
-                </div>
+                <OrbitLoader
+                  variant="card"
+                  size="lg"
+                  label="loading"
+                  subtitle="Loading gallery moments..."
+                  className="min-h-[360px]"
+                />
               ) : allItems.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-24 text-center">
                   <div className="w-16 h-16 rounded-3xl bg-amber-50 border border-amber-200 flex items-center justify-center text-[#D97706] mb-4 shadow-sm">

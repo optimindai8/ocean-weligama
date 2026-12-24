@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { OrbitLoader } from "@/components/OrbitLoader";
 
 type Language = {
   name: string;
@@ -108,12 +109,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] bg-white/40 backdrop-blur-md flex items-center justify-center pointer-events-none"
+            className="fixed inset-0 z-[9999] bg-transparent backdrop-blur-sm flex items-center justify-center pointer-events-none"
           >
-            <div className="flex flex-col items-center gap-4">
-              <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-              <span className="text-sm font-serif italic text-primary tracking-widest animate-pulse">Refining your experience...</span>
-            </div>
+            <OrbitLoader
+              variant="inline"
+              size="md"
+              tone="dark"
+              label="loading"
+              subtitle="Refining your experience..."
+              className="min-h-0"
+            />
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AdminLayout } from "@/components/admin-layout";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { customFetch } from "@workspace/api-client-react";
@@ -640,11 +641,13 @@ export default function AdminRateAdjustments() {
 
         {/* Season Cards */}
         {isLoading ? (
-          <div className="space-y-4">
-            {[1, 2].map((i) => (
-              <div key={i} className="h-32 rounded-3xl bg-slate-100 animate-pulse" />
-            ))}
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading seasonal rate adjustments..."
+            className="min-h-[320px]"
+          />
         ) : (
           <div className="space-y-6">
             {SEASONS.map((season) => {

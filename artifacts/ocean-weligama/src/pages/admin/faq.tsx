@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AdminLayout } from "@/components/admin-layout";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import {
   Plus,
   Pencil,
@@ -417,10 +418,13 @@ export default function AdminFAQPage() {
 
         {/* Content */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-32">
-            <Loader2 className="w-8 h-8 text-[#0B3D5E] animate-spin mb-4" />
-            <p className="text-slate-400 text-sm">Loading FAQs...</p>
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading FAQ entries..."
+            className="min-h-[340px]"
+          />
         ) : filtered.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}

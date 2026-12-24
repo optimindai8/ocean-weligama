@@ -25,7 +25,7 @@ import {
   getAdminListGuestsQueryKey,
 } from "@workspace/api-client-react";
 import { AdminLayout } from "@/components/admin-layout";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { Badge } from "@/components/ui/badge";
 import {
   ResponsiveContainer,
@@ -495,9 +495,17 @@ export default function AdminDashboard() {
           {/* Metric Cards Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 relative z-10">
             {isAnyLoading
-              ? [...Array(12)].map((_, i) => (
-                  <Skeleton key={i} className="h-32 rounded-[2rem] bg-white/60 border border-white/80" />
-                ))
+              ? (
+                  <div className="col-span-2 lg:col-span-4">
+                    <AdminOrbitLoader
+                      variant="card"
+                      size="lg"
+                      label="loading"
+                      subtitle="Loading executive dashboard signals..."
+                      className="min-h-[280px]"
+                    />
+                  </div>
+                )
               : METRICS.map((m, i) => (
                   <motion.div
                     key={m.label}
@@ -664,9 +672,13 @@ export default function AdminDashboard() {
           {/* ── PLOTS RENDERING AREA ── */}
           <div className="relative z-10">
             {plotsLoading ? (
-              <div className="h-[320px] flex items-center justify-center bg-white/70 rounded-[2rem] border border-white/80">
-                <Skeleton className="h-full w-full rounded-[2rem]" />
-              </div>
+              <AdminOrbitLoader
+                variant="inline"
+                size="md"
+                label="loading"
+                subtitle="Loading booking volume analytics..."
+                className="min-h-[320px] rounded-[2rem]"
+              />
             ) : (
               <AnimatePresence mode="wait">
                 {/* 1. DAILY VIEW (Line Chart: 1 to 31) */}
@@ -1153,9 +1165,13 @@ export default function AdminDashboard() {
           {/* ── REVENUE PLOTS RENDERING AREA ── */}
           <div className="relative z-10">
             {plotsLoading ? (
-              <div className="h-[320px] flex items-center justify-center bg-white/70 rounded-[2rem] border border-white/80">
-                <Skeleton className="h-full w-full rounded-[2rem]" />
-              </div>
+              <AdminOrbitLoader
+                variant="inline"
+                size="md"
+                label="loading"
+                subtitle="Loading booking revenue analytics..."
+                className="min-h-[320px] rounded-[2rem]"
+              />
             ) : (
               <AnimatePresence mode="wait">
                 {/* 1. DAILY REVENUE VIEW (Line Chart: 1 to 31) */}

@@ -7,7 +7,7 @@ import {
 import { AdminLayout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -295,11 +295,13 @@ export default function AdminAirport() {
         </div>
 
         {isLoading ? (
-          <div className="space-y-5">
-            <Skeleton className="h-48 rounded-2xl" />
-            <Skeleton className="h-48 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading airport transfer pricing..."
+            className="min-h-[320px]"
+          />
         ) : (
           <div className="space-y-5">
             {/* ── Pickup Pricing ── */}

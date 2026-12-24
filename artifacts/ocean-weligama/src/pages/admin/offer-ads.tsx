@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, Edit, AlertTriangle, Upload, ImageIcon, Loader2 } from "lucide-react";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -438,9 +439,13 @@ export default function AdminOfferAds() {
         </Dialog>
 
         {isLoading ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="animate-spin h-10 w-10 text-primary" />
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading promotional offer ads..."
+            className="min-h-[320px]"
+          />
         ) : (
           <Tabs defaultValue="active" className="w-full">
             <TabsList className="grid w-full grid-cols-2 max-w-md mb-8 h-12 rounded-full p-1 bg-slate-100">

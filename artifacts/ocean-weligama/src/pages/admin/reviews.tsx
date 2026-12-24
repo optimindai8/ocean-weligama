@@ -9,7 +9,7 @@ import {
 import { AdminLayout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Star, Check, X, Flag, MessageSquare, Trash2, AlertCircle, RefreshCcw } from "lucide-react";
@@ -145,9 +145,13 @@ export default function AdminReviews() {
         </div>
 
         {isLoading ? (
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-48 rounded-2xl" />)}
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading guest reviews..."
+            className="min-h-[320px]"
+          />
         ) : displayedReviews.length > 0 ? (
           <motion.div 
             key={activeTab}

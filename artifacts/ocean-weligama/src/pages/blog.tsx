@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionV
 import { Footer } from "@/components/footer";
 import { Calendar, ArrowLeft, ArrowRight, BookOpen, Search, Clock, Tag, ChevronRight, Star, TrendingUp, Waves, Compass, UtensilsCrossed, Palmtree, LayoutGrid, Sun, MapPin } from "lucide-react";
 import { useListBlogs, getListBlogsQueryKey } from "@workspace/api-client-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { Link } from "wouter";
 import { SEO, StructuredData } from "@/seo";
 import { cleanExcerpt } from "@/components/StoryContentRenderer";
@@ -773,11 +773,14 @@ export default function BlogPage() {
           {/* Content area */}
           <AnimatePresence mode="wait">
             {isLoading ? (
-              <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-10">
-                <Skeleton className="h-[480px] rounded-[2.5rem] w-full" />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-[16/10] rounded-3xl w-full" />)}
-                </div>
+              <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <OrbitLoader
+                  variant="card"
+                  size="lg"
+                  label="loading"
+                  subtitle="Loading Weligama journal stories..."
+                  className="min-h-[360px]"
+                />
               </motion.div>
             ) : filteredBlogs.length === 0 ? (
               <motion.div

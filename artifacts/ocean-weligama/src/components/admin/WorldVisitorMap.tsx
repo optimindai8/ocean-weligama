@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { geoNaturalEarth1, geoPath, geoGraticule10 } from "d3-geo";
 import { feature } from "topojson-client";
 import worldAtlasData from "world-atlas/countries-110m.json";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "./AdminOrbitLoader";
 import { Globe, Plus, Minus, RotateCcw } from "lucide-react";
 import {
   ISO_NUMERIC_TO_ALPHA2,
@@ -396,7 +396,13 @@ export function WorldVisitorMap({
         onMouseLeave={() => setHovered(null)}
       >
         {isLoading ? (
-          <Skeleton className="w-full h-full min-h-[260px] rounded-2xl" />
+          <AdminOrbitLoader
+            variant="inline"
+            size="md"
+            label="loading"
+            subtitle="Loading global visitor map..."
+            className="min-h-[260px]"
+          />
         ) : (
           <svg
             viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}

@@ -9,7 +9,7 @@ import { AdminLayout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, Tag } from "lucide-react";
@@ -158,9 +158,13 @@ export default function AdminPricing() {
         )}
 
         {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading pricing rules..."
+            className="min-h-[300px]"
+          />
         ) : ruleList && ruleList.length > 0 ? (
           <div className="bg-card rounded-2xl border border-border overflow-hidden">
             <table className="w-full text-sm">

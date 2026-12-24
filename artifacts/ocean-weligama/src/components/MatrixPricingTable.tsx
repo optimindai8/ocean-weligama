@@ -1,5 +1,5 @@
 import { useGetMatrixPricing, getGetMatrixPricingQueryKey, useListRooms } from "@workspace/api-client-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { motion, type Variants } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import { ArrowRight, CheckCircle2, Star, Waves, Flame, Leaf, ChevronDown, ChevronUp } from "lucide-react";
@@ -558,8 +558,14 @@ export function MatrixPricingTable() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-24">
-        <Skeleton className="w-full h-96 rounded-[2rem]" />
+      <div className="container mx-auto px-4 py-20">
+        <OrbitLoader
+          variant="card"
+          size="lg"
+          label="loading"
+          subtitle="Loading package pricing..."
+          className="min-h-[340px]"
+        />
       </div>
     );
   }

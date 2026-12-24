@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AdminLayout } from "@/components/admin-layout";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import {
   Settings,
   Home,
@@ -2418,6 +2419,11 @@ export default function AdminSettings() {
 
   const currentTab = TABS.find((t) => t.id === activeTab) || TABS[0];
   const ActiveIcon = currentTab.icon;
+  const isActiveSettingsLoading =
+    (activeTab === "home" && isLoadingSettings) ||
+    (activeTab === "gallery" && isLoadingGallerySettings) ||
+    (activeTab === "contact" && isLoadingContactSettings) ||
+    (activeTab === "about" && isLoadingAboutSettings);
 
   return (
     <AdminLayout>
@@ -2528,7 +2534,23 @@ export default function AdminSettings() {
 
         {/* Tab Content Display */}
         <AnimatePresence mode="wait">
-          {activeTab === "home" ? (
+          {isActiveSettingsLoading ? (
+            <motion.div
+              key={`loading-${activeTab}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25 }}
+            >
+              <AdminOrbitLoader
+                variant="card"
+                size="lg"
+                label="loading"
+                subtitle={`Loading ${currentTab.label.toLowerCase()} settings...`}
+                className="min-h-[360px]"
+              />
+            </motion.div>
+          ) : activeTab === "home" ? (
             <motion.div
               key="home-tab"
               initial={{ opacity: 0, y: 15 }}

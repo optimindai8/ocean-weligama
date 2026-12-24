@@ -5,6 +5,7 @@ import { AdminLayout } from "@/components/admin-layout";
 import { GuestCountriesTab } from "@/components/admin/GuestCountriesTab";
 import { RoomVisitorsTab } from "@/components/admin/RoomVisitorsTab";
 import { WorldVisitorMap } from "@/components/admin/WorldVisitorMap";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { getAdminToken } from "@/lib/adminSession";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -1135,7 +1136,13 @@ export default function AdminVisitors() {
 
             <div className="flex-1 min-h-[320px] w-full">
               {isLoading ? (
-                <Skeleton className="w-full h-full min-h-[320px] rounded-2xl" />
+                <AdminOrbitLoader
+                  variant="inline"
+                  size="md"
+                  label="loading"
+                  subtitle="Loading visitor traffic trends..."
+                  className="min-h-[320px]"
+                />
               ) : !data?.daily || data.daily.length === 0 ? (
                 <div className="h-full min-h-[320px] flex items-center justify-center text-slate-400 text-sm">
                   No visitor traffic recorded yet for this period.
@@ -1389,11 +1396,13 @@ export default function AdminVisitors() {
           {activeTab === "pages" && (
             <div className="space-y-3">
               {isLoading ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                </div>
+                <AdminOrbitLoader
+                  variant="inline"
+                  size="md"
+                  label="loading"
+                  subtitle="Loading page traffic breakdown..."
+                  className="min-h-[260px]"
+                />
               ) : !data?.topPages || data.topPages.length === 0 ? (
                 <div className="py-8 text-center text-slate-400 text-sm">No page view data yet.</div>
               ) : (
@@ -1601,11 +1610,13 @@ export default function AdminVisitors() {
               </div>
 
               {isLoading ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                </div>
+                <AdminOrbitLoader
+                  variant="inline"
+                  size="md"
+                  label="loading"
+                  subtitle="Loading live visitor activity..."
+                  className="min-h-[260px]"
+                />
               ) : !data?.visitorsList || data.visitorsList.length === 0 ? (
                 <div className="py-12 text-center text-slate-400 text-sm space-y-1">
                   <p className="font-semibold text-slate-600 dark:text-slate-300">No visitor sessions recorded yet.</p>

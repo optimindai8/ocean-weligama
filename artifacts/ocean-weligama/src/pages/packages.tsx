@@ -4,7 +4,7 @@ import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useListServices, type Service } from "@workspace/api-client-react";
 import { Footer } from "@/components/footer";
 import { OptimizedHeroVideo } from "@/components/OptimizedHeroVideo";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { ArrowRight, Waves, Check, Compass, HelpCircle, Coffee, ShieldCheck, Palmtree, Award } from "lucide-react";
 import { PackageComparisonTable } from "@/components/PackageComparisonTable";
 import { MatrixPricingTable } from "@/components/MatrixPricingTable";
@@ -479,7 +479,7 @@ export default function PackagesPage() {
 
       <StayInStyleSection />
 
-      {experienceServices.length > 0 && (
+      {(isLoading || experienceServices.length > 0) && (
         <section
           id="experience-section"
           className="py-12 sm:py-16 md:py-20 relative overflow-hidden border-t border-[#0B3D5E]/5 scroll-mt-24"
@@ -586,6 +586,15 @@ export default function PackagesPage() {
               </motion.div>
 
               {/* Grid of Experiences */}
+              {isLoading ? (
+                <OrbitLoader
+                  variant="inline"
+                  size="lg"
+                  label="loading"
+                  subtitle="Loading coastal experiences..."
+                  className="min-h-[320px] relative z-10"
+                />
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 relative z-10">
                 {experienceServices.map((exp, idx) => (
                   <motion.div
@@ -667,6 +676,7 @@ export default function PackagesPage() {
                   </motion.div>
                 ))}
               </div>
+              )}
             </motion.div>
           </div>
         </section>

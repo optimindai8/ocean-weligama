@@ -3,7 +3,7 @@ import { useParams, Link } from "wouter";
 import { useGetService, useListServices } from "@workspace/api-client-react";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { ArrowLeft, ArrowRight, Check, Compass, Waves, ShieldCheck, Star, Calendar, MessageCircle } from "lucide-react";
 import { motion, useInView } from "framer-motion";
 import { SEO } from "@/seo/SEO";
@@ -87,10 +87,14 @@ export default function PackageDetailPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <div className="pt-32 container mx-auto px-4 py-16 space-y-6 max-w-3xl">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-64 w-full rounded-3xl" />
-          <Skeleton className="h-32 w-full" />
+        <div className="flex-1 pt-32 container mx-auto px-4 py-16 flex items-center justify-center max-w-3xl">
+          <OrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading package details..."
+            className="min-h-[380px]"
+          />
         </div>
         <Footer />
       </div>

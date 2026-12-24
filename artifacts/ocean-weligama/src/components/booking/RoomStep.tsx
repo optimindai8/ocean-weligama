@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { normalizeAssetUrl } from "@/lib/assetUrl";
 import { BookingSummaryCard } from "./BookingSummaryCard";
+import { OrbitLoader } from "@/components/OrbitLoader";
 
 interface RoomStepProps {
   guestCount: number;
@@ -438,11 +439,13 @@ export function RoomStep({
 
               {/* Rooms Grid */}
               {isLoading ? (
-                <div className="grid sm:grid-cols-2 gap-4">
-                  {[1, 2].map((i) => (
-                    <div key={i} className="h-72 rounded-2xl bg-slate-100 animate-pulse" />
-                  ))}
-                </div>
+                <OrbitLoader
+                  variant="inline"
+                  size="lg"
+                  label="loading"
+                  subtitle="Finding available rooms for your group..."
+                  className="min-h-[300px]"
+                />
               ) : (
                 <div className="grid sm:grid-cols-2 gap-4">
                   {filteredRooms.map((room) => {

@@ -26,7 +26,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OrbitLoader } from "@/components/OrbitLoader";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -2741,6 +2741,16 @@ export default function BookingPage() {
             isSubmitting={createBook.isPending}
             onConfirm={executeBooking}
           />
+
+          {createBook.isPending && (
+            <OrbitLoader
+              variant="overlay"
+              size="lg"
+              tone="dark"
+              label="loading"
+              subtitle="Confirming your reservation..."
+            />
+          )}
 
           {/* ── Unavailable Room Popup ── */}
           <Dialog open={showUnavailablePopup} onOpenChange={setShowUnavailablePopup}>

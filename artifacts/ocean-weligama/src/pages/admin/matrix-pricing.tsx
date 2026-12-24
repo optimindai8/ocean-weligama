@@ -1,7 +1,7 @@
 import { AdminLayout } from "@/components/admin-layout";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
@@ -162,8 +162,14 @@ export default function AdminMatrixPricing() {
   if (isLoading) {
     return (
       <AdminLayout>
-        <div className="p-8">
-          <Skeleton className="w-full h-96 rounded-[2rem]" />
+        <div className="p-6 sm:p-8 lg:p-10 max-w-7xl mx-auto">
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading matrix pricing grid..."
+            className="min-h-[380px]"
+          />
         </div>
       </AdminLayout>
     );

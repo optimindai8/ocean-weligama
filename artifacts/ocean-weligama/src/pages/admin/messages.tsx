@@ -9,7 +9,7 @@ import {
 import { AdminLayout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AdminOrbitLoader } from "@/components/admin/AdminOrbitLoader";
 import { Input } from "@/components/ui/input";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -198,11 +198,13 @@ export default function AdminMessages() {
         </div>
 
         {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Skeleton key={i} className="h-16 rounded-2xl" />
-            ))}
-          </div>
+          <AdminOrbitLoader
+            variant="card"
+            size="lg"
+            label="loading"
+            subtitle="Loading guest messages..."
+            className="min-h-[320px]"
+          />
         ) : messageList.length > 0 ? (
           <div className="bg-card rounded-[2rem] border border-border/60 overflow-hidden shadow-sm">
             <div className="divide-y divide-border/40">
