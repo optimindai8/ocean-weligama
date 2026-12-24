@@ -118,6 +118,51 @@ test('EmailJsNotificationGateway sends booking email payload via fetch with accu
     assert.equal(capturedBody.template_params.price_per_night, '€250.00');
     assert.equal(capturedBody.template_params.notes, 'Late arrival at 9 PM. Airport pickup requested.');
     assert.equal(capturedBody.template_params.reply_to, 'elena@example.com');
+    assert.equal(capturedBody.template_params.to_email, 'pelanawhitehouse@gmail.com');
+    assert.equal(capturedBody.template_params.hotel_email, 'pelanawhitehouse@gmail.com');
+    assert.equal(capturedBody.lib_version, '4.4.1');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('EmailJsNotificationGateway retries once on transient network error and succeeds', async () => {
+  let attempts = 0;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    attempts++;
+    if (attempts === 1) {
+      throw new Error('Temporary socket reset');
+    }
+    return {
+      ok: true,
+      status: 200,
+      text: async () => 'OK',
+    };
+  };
+
+  try {
+    const gateway = new EmailJsNotificationGateway({
+      config: dummyConfig,
+      formatter,
+      hotelName: 'Ocean Air Weligama',
+      hotelEmail: 'pelanawhitehouse@gmail.com',
+      sdk: null,
+    });
+
+    const result = await gateway.sendContactNotification(
+      {
+        subject: 'Retry Check',
+        name: 'Kasun Silva',
+        email: 'kasun@example.com',
+        phone: 'Not provided',
+        message: 'Checking retry resilience on contact notification.',
+      },
+      new Date('2026-11-09T10:00:00Z'),
+    );
+
+    assert.equal(attempts, 2);
+    assert.equal(result.status, 200);
   } finally {
     globalThis.fetch = originalFetch;
   }

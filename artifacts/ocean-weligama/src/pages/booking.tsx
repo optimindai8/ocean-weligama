@@ -1257,25 +1257,61 @@ export default function BookingPage() {
         } as any,
       });
 
-      // Dispatch EmailJS booking notification to hotel inbox
+      // Dispatch EmailJS booking notification to hotel owner inbox and wait (bounded) before redirect
       const roomNames = selectedRooms.map(r => r.name).join(", ");
       const finalTotal = (bk as any).totalAmount ? `€${(bk as any).totalAmount}` : `€${grandTotal}`;
       const calculatedPricePerNight = nights > 0 ? `€${(parseFloat((bk as any).totalAmount || grandTotal) / nights).toFixed(2)}` : finalTotal;
+      const resolvedPhone =
+        data.guestPhone?.trim() ||
+        (dialCode && phoneLocal.trim() ? `${dialCode} ${phoneLocal.trim()}` : "Not provided");
 
-      sendBookingNotification({
-        reference: (bk as any).reference || "PENDING",
-        guestFullName: data.guestFullName,
-        guestEmail: data.guestEmail,
-        guestPhone: data.guestPhone,
-        roomName: roomNames || "Selected Room",
-        checkIn: toStr(dateRange.from),
-        checkOut: toStr(dateRange.to),
-        nights,
-        guestCount,
-        totalPrice: finalTotal,
-        pricePerNight: calculatedPricePerNight,
-        specialRequests: sr,
-      });
+      // Build clean owner email notes including selected add-ons & airport transfer details
+      const emailDetailParts: string[] = [];
+      if (Array.isArray(services) && selectedDbServiceIds.length > 0) {
+        const pickedServices = services
+          .filter((s: any) => selectedDbServiceIds.includes(s.id))
+          .map((s: any) => {
+            const q = serviceQuantities[s.id] ?? 1;
+            return `${s.name} (x${q})`;
+          });
+        if (pickedServices.length > 0) {
+          emailDetailParts.push(`Selected Packages & Add-ons: ${pickedServices.join(", ")}`);
+        }
+      }
+      if (data.airportPickup || data.airportDrop) {
+        const transferParts: string[] = [];
+        if (data.airportPickup) transferParts.push(`Airport Pick-up (€${ap.pickup.toFixed(0)})`);
+        if (data.airportDrop) transferParts.push(`Airport Drop-off (€${ap.drop.toFixed(0)})`);
+        if (data.flightNumber) {
+          transferParts.push(
+            `Flight: ${data.flightNumber}${data.flightDate ? ` on ${data.flightDate}` : ""}${data.flightTime ? ` at ${data.flightTime}` : ""}`,
+          );
+        }
+        if (data.bringingSurfboard) transferParts.push("Bringing surfboard");
+        emailDetailParts.push(`Airport Transfer: ${transferParts.join(" | ")}`);
+      }
+      if (sr.trim()) {
+        emailDetailParts.push(sr.trim());
+      }
+      const ownerEmailNotes = emailDetailParts.length > 0 ? emailDetailParts.join("\n") : "None";
+
+      await Promise.race([
+        sendBookingNotification({
+          reference: (bk as any).reference || "PENDING",
+          guestFullName: data.guestFullName,
+          guestEmail: data.guestEmail,
+          guestPhone: resolvedPhone,
+          roomName: roomNames || "Selected Room",
+          checkIn: toStr(dateRange.from),
+          checkOut: toStr(dateRange.to),
+          nights,
+          guestCount,
+          totalPrice: finalTotal,
+          pricePerNight: calculatedPricePerNight,
+          specialRequests: ownerEmailNotes,
+        }),
+        new Promise((resolve) => setTimeout(resolve, 6000)),
+      ]);
 
       clearState();
       setLocation(`/book/confirmation?ref=${(bk as any).reference}`);

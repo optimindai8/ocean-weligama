@@ -26,3 +26,11 @@ test('ContactMessage reports every invalid field at once', () => {
       ['name', 'email', 'phone', 'message'].every((field) => field in error.errors),
   );
 });
+
+test('ContactMessage allows optional empty or "Not provided" phone number', () => {
+  const withoutPhone = ContactMessage.create({ ...valid, phone: '' });
+  assert.equal(withoutPhone.phone, 'Not provided');
+
+  const withFallback = ContactMessage.create({ ...valid, phone: 'Not provided' });
+  assert.equal(withFallback.phone, 'Not provided');
+});

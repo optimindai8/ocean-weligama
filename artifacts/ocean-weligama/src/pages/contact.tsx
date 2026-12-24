@@ -398,13 +398,14 @@ export default function ContactPage() {
           toast({ title: "Message delivered!", description: "Check your email for a confirmation shortly." });
           form.reset();
 
-          // Dispatch EmailJS notification to hotel inbox
-          sendContactNotification({
+          // Dispatch EmailJS notification to hotel owner inbox
+          void sendContactNotification({
             fullName: data.fullName,
             email: data.email,
             phone: data.phone,
             subject: data.subject,
             message: data.message,
+            toEmail: (contactSetting?.value as any)?.info?.email || undefined,
           });
         },
         onError: () => {

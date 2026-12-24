@@ -16,10 +16,13 @@ export class ContactMessage {
 
   /** Validates raw form input and returns an immutable ContactMessage. */
   static create(input) {
+    const rawPhone = clean(input.phone);
+    const phoneIsOmitted = !rawPhone || rawPhone.toLowerCase() === 'not provided';
+
     const data = {
       name: clean(input.name),
       email: clean(input.email).toLowerCase(),
-      phone: clean(input.phone),
+      phone: phoneIsOmitted ? 'Not provided' : rawPhone,
       subject: clean(input.subject) || DEFAULT_SUBJECT,
       message: cleanMultiline(input.message),
     };
@@ -29,7 +32,7 @@ export class ContactMessage {
     else if (data.name.length > LIMITS.name) errors.name = `Name must be ${LIMITS.name} characters or fewer.`;
 
     if (!isEmail(data.email)) errors.email = 'Please enter a valid email address.';
-    if (!isPhone(data.phone)) errors.phone = 'Please enter a valid phone number.';
+    if (!phoneIsOmitted && !isPhone(data.phone)) errors.phone = 'Please enter a valid phone number.';
 
     if (data.subject.length > LIMITS.subject) {
       errors.subject = `Subject must be ${LIMITS.subject} characters or fewer.`;

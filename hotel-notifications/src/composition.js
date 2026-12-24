@@ -14,11 +14,12 @@ import { createFormatters } from './infrastructure/emailjs/formatters.js';
 
 const formatter = createFormatters(HOTEL);
 
-function createGateway() {
+function createGateway(hotelEmailOverride) {
   return new EmailJsNotificationGateway({
     config: getEmailJsConfig(),
     formatter,
     hotelName: HOTEL.name,
+    hotelEmail: hotelEmailOverride || HOTEL.email,
   });
 }
 
@@ -43,30 +44,38 @@ export const container = Object.freeze({
 });
 
 /**
- * Convenient, high-level helper to send a contact form notification to the hotel.
+ * Convenient, resilient helper to send a contact form notification to the hotel inbox.
+ * Sends directly through the EmailJS gateway after sanitization so website messages
+ * already validated and stored in the database are never silently dropped for optional
+ * fields like phone number or custom formatting.
  *
- * @param {{ fullName?: string, name?: string, email: string, phone?: string, subject?: string, message: string }} payload
+ * @param {{ fullName?: string, name?: string, email: string, phone?: string, subject?: string, message: string, toEmail?: string }} payload
  */
 export async function sendContactEmail(payload) {
-  const name = payload.fullName || payload.name || '';
-  return sendContactUseCase.execute({
-    name,
-    email: payload.email,
-    phone: payload.phone || '',
-    subject: payload.subject || 'Website Inquiry',
-    message: payload.message,
-  });
+  const sentAt = new Date();
+  const gateway = createGateway(payload?.toEmail);
+
+  const sanitized = {
+    name: String(payload?.fullName || payload?.name || 'Website Visitor').trim(),
+    email: String(payload?.email || '').trim(),
+    phone: String(payload?.phone || '').trim() || 'Not provided',
+    subject: String(payload?.subject || '').trim() || 'Website Inquiry',
+    message: String(payload?.message || '').trim(),
+    toEmail: payload?.toEmail,
+  };
+
+  return gateway.sendContactNotification(sanitized, sentAt);
 }
 
 /**
- * Convenient, high-level helper to send a booking notification to the hotel.
+ * Convenient, resilient helper to send a booking notification to the hotel inbox.
  *
  * @param {{
  *   reference?: string,
  *   guestFullName?: string,
  *   name?: string,
  *   guestEmail?: string,
- *   email: string,
+ *   email?: string,
  *   guestPhone?: string,
  *   phone?: string,
  *   roomName?: string,
@@ -78,12 +87,13 @@ export async function sendContactEmail(payload) {
  *   totalPrice: string | number,
  *   pricePerNight?: string | number,
  *   notes?: string,
- *   specialRequests?: string
+ *   specialRequests?: string,
+ *   toEmail?: string
  * }} payload
  */
 export async function sendBookingEmail(payload) {
   const sentAt = new Date();
-  const gateway = createGateway();
+  const gateway = createGateway(payload?.toEmail);
 
   // Send directly through the gateway to handle website-specific multi-room / dynamic pricing structures
   return gateway.sendBookingNotification(payload, sentAt);
