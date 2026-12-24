@@ -2002,6 +2002,190 @@ html {
   }
 }
 
+/* ── December Santa & Galloping Reindeer Flyby (Right -> Left) ── */
+@keyframes santa-fly-across {
+  0% {
+    transform: translate3d(calc(100vw + 60px), 12px, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  25% {
+    transform: translate3d(68vw, -10px, 0);
+  }
+  52% {
+    transform: translate3d(34vw, 8px, 0);
+  }
+  78% {
+    transform: translate3d(2vw, -12px, 0);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-280px, 6px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes santa-sleigh-glide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1.6deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(1.8deg);
+  }
+}
+
+@keyframes santa-hand-wave {
+  0% {
+    transform: rotate(-19deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+  100% {
+    transform: rotate(-19deg);
+  }
+}
+
+@keyframes reindeer-leg-front-a {
+  0% {
+    transform: rotate(-17deg);
+  }
+  45% {
+    transform: rotate(17deg);
+  }
+  100% {
+    transform: rotate(-17deg);
+  }
+}
+
+@keyframes reindeer-leg-front-b {
+  0% {
+    transform: rotate(16deg);
+  }
+  48% {
+    transform: rotate(-18deg);
+  }
+  100% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes reindeer-leg-hind-a {
+  0% {
+    transform: rotate(15deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+  100% {
+    transform: rotate(15deg);
+  }
+}
+
+@keyframes reindeer-leg-hind-b {
+  0% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+  100% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes santa-stardust-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+    transform: translate3d(14px, -2px, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(76px, 14px, 0) scale(0.15);
+    opacity: 0;
+  }
+}
+
+.santa-fly-track {
+  will-change: transform, opacity;
+  animation: santa-fly-across 13.5s linear 1 forwards;
+}
+
+.santa-sleigh-rig {
+  will-change: transform;
+  animation: santa-sleigh-glide 1.15s ease-in-out infinite;
+  filter: drop-shadow(0 8px 14px rgba(5, 22, 38, 0.26));
+}
+
+.santa-limb-hand {
+  will-change: transform;
+  animation: santa-hand-wave 0.68s ease-in-out infinite;
+}
+
+.santa-leg-front-fl {
+  will-change: transform;
+  animation: reindeer-leg-front-a 0.54s ease-in-out infinite;
+}
+
+.santa-leg-front-fr {
+  will-change: transform;
+  animation: reindeer-leg-front-b 0.54s ease-in-out -0.06s infinite;
+}
+
+.santa-leg-front-hl {
+  will-change: transform;
+  animation: reindeer-leg-hind-a 0.54s ease-in-out -0.14s infinite;
+}
+
+.santa-leg-front-hr {
+  will-change: transform;
+  animation: reindeer-leg-hind-b 0.54s ease-in-out -0.04s infinite;
+}
+
+.santa-leg-back-fl {
+  will-change: transform;
+  animation: reindeer-leg-front-a 0.54s ease-in-out -0.18s infinite;
+}
+
+.santa-leg-back-fr {
+  will-change: transform;
+  animation: reindeer-leg-front-b 0.54s ease-in-out -0.24s infinite;
+}
+
+.santa-leg-back-hl {
+  will-change: transform;
+  animation: reindeer-leg-hind-a 0.54s ease-in-out -0.3s infinite;
+}
+
+.santa-stardust-particle {
+  will-change: transform, opacity;
+  animation: santa-stardust-drift 1.25s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-fly-track,
+  .santa-sleigh-rig,
+  .santa-limb-hand,
+  .santa-leg-front-fl,
+  .santa-leg-front-fr,
+  .santa-leg-front-hl,
+  .santa-leg-front-hr,
+  .santa-leg-back-fl,
+  .santa-leg-back-fr,
+  .santa-leg-back-hl,
+  .santa-stardust-particle {
+    animation: none !important;
+  }
+}
+
+
 
 
 

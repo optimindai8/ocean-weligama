@@ -55,6 +55,7 @@ import { OfferAdPopup } from "@/components/OfferAdPopup";
 import { CookieConsentPopup } from "@/components/CookieConsentPopup";
 import { WhatsAppWidget } from "@/components/WhatsAppWidget";
 import { DecemberSnowfall } from "@/components/DecemberSnowfall";
+import { DecemberSantaFlyby } from "@/components/DecemberSantaFlyby";
 import { initVideoIdlePreload } from "@/lib/videoCache";
 
 function App() {
@@ -80,6 +81,7 @@ function App() {
           {!isAdminPage && (
             <>
               <DecemberSnowfall />
+              {!isBookingPage && <DecemberSantaFlyby />}
               {!isBookingPage && <Navbar />}
               {!isBookingPage && <OfferAdPopup />}
               <CookieConsentPopup />
